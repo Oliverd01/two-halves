@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Halves</title>
+<meta name="description" content="A private app.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Two Halves">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Kalam:wght@400;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap">
+<style>
+:root{
+  --bg:#FFF9F7; --paper:#FFFFFF; --ink:#3B2830; --ink2:#7D6870; --ink3:#A8959C;
+  --line:#F2E2E7; --pink:#DE6A88; --pinkd:#BE4B6C; --blush:#FDEDF1; --blush2:#F8D4DE;
+  --sage:#8BAA90; --sage2:#E7F0E8; --cream:#FFF4E8;
+  --r-lg:26px; --r-md:18px; --r-sm:12px;
+  --shadow:0 10px 30px -18px rgba(150,60,90,.45);
+  --serif:"Cormorant Garamond",Georgia,serif; --hand:"Kalam","Bradley Hand",cursive;
+  --sans:"Nunito Sans",-apple-system,system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);min-height:100vh;overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block;max-width:100%}
+.app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px calc(96px + env(safe-area-inset-bottom,0px));position:relative;min-height:100vh}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:.2px}
+h1{font-size:34px;line-height:1.1}
+h2{font-size:27px;line-height:1.15}
+h3{font-size:21px;line-height:1.2}
+.mut{color:var(--ink2)}.small{font-size:13.5px}.tiny{font-size:12px;color:var(--ink3)}
+.hand{font-family:var(--hand);font-size:19px;line-height:1.6;white-space:pre-line}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+.sec{margin:26px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.btn{border:0;border-radius:999px;padding:12px 20px;font-weight:700;background:var(--pink);color:#fff;box-shadow:0 8px 18px -10px var(--pinkd)}
+.btn:active{transform:scale(.97)}
+.btn.soft{background:var(--blush);color:var(--pinkd);box-shadow:none}
+.btn.ghost{background:transparent;border:1.5px solid var(--blush2);color:var(--pinkd);box-shadow:none}
+.btn[disabled]{opacity:.45}
+.row{display:flex;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 13px;background:var(--blush);color:var(--pinkd);font-weight:700;font-size:13.5px;border:0}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+
+/* header */
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:8px 0 14px}
+.top .date{font-size:13px;color:var(--ink3);text-transform:none;margin-bottom:2px}
+.ownerbtn{border:1.5px solid var(--blush2);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--pinkd)}
+.preview{background:var(--cream);border:1px dashed #E7C79B;color:#8A6534;border-radius:12px;padding:8px 12px;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.preview button{border:0;background:none;color:#8A6534;font-weight:700;text-decoration:underline}
+
+/* baby's breath */
+.breath{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.breath i{position:absolute;width:14px;height:14px;opacity:.55;background:
+ radial-gradient(circle at 50% 20%,#fff 0 2.2px,transparent 2.6px),radial-gradient(circle at 20% 55%,#fff 0 2.2px,transparent 2.6px),
+ radial-gradient(circle at 80% 55%,#fff 0 2.2px,transparent 2.6px),radial-gradient(circle at 35% 88%,#fff 0 2.2px,transparent 2.6px),
+ radial-gradient(circle at 68% 88%,#fff 0 2.2px,transparent 2.6px);filter:drop-shadow(0 0 1px #e9c9d3);animation:drift 26s linear infinite}
+@keyframes drift{from{transform:translateY(-30px) rotate(0)}to{transform:translateY(110vh) rotate(160deg)}}
+.app>*{position:relative;z-index:1}
+
+/* hero painting */
+.hero{padding:16px 10px 14px;overflow:hidden;text-align:center;cursor:pointer;background:linear-gradient(180deg,#fff, #FFF5F7)}
+.frame{position:relative;height:0;padding-bottom:62%;margin:4px 4px 10px}
+.half{position:absolute;top:0;width:50%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 10px 20px -12px rgba(60,20,40,.5);transition:transform 1.6s cubic-bezier(.2,.8,.2,1)}
+.half.l{left:0;transform-origin:right center}.half.r{right:0;transform-origin:left center}
+.gapheart{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:22px;animation:beat 1.6s ease-in-out infinite;transition:opacity 1s}
+@keyframes beat{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.18)}}
+.big{font-family:var(--serif);font-size:54px;line-height:1;font-weight:600;color:var(--pinkd)}
+.bar{height:7px;border-radius:9px;background:var(--blush);overflow:hidden;margin:10px 6px 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--blush2),var(--pink));border-radius:9px;transition:width 1.6s}
+
+/* envelope */
+.env{position:relative;border-radius:var(--r-lg);background:linear-gradient(160deg,#FFE7EE,#FBD3DE);padding:22px 18px 18px;overflow:hidden;cursor:pointer;border:1px solid #F5C9D5;box-shadow:var(--shadow)}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:56%;background:linear-gradient(160deg,#FFF0F4,#FCDCE5);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s ease;z-index:1;border-bottom:1px solid #F5C9D5}
+.env .seal{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E9849E,#B9415F);color:#FFE9EF;display:grid;place-items:center;font-family:var(--serif);font-size:24px;font-weight:600;z-index:2;box-shadow:0 4px 10px -3px rgba(120,20,50,.6)}
+.env .meta{position:relative;z-index:0;padding-top:70px;text-align:center}
+.env.open::before{transform:rotateX(180deg)}.env.open .seal{opacity:0;transition:opacity .3s}
+.letter{background:#fff;border-radius:16px;padding:20px 20px 16px;border:1px solid var(--line);box-shadow:var(--shadow);background-image:repeating-linear-gradient(transparent 0 29.5px,#F6E7EC 29.5px 30.5px);background-position:0 12px}
+.letter .hand{line-height:30.5px}
+.sig{font-family:var(--hand);color:var(--pinkd);text-align:right;font-size:20px;margin:6px 0 0}
+.rise{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+.polaroid{background:#fff;padding:8px 8px 26px;border-radius:4px;box-shadow:0 12px 26px -14px rgba(60,20,40,.55)}
+.polaroid img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
+
+/* tiles */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:0;text-align:left;border-radius:22px;padding:15px;min-height:104px;display:flex;flex-direction:column;justify-content:space-between;background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow)}
+.tile b{font-family:var(--serif);font-size:19px;line-height:1.15;font-weight:600;display:block}
+.tile span.e{font-size:26px}
+.tile:active{transform:scale(.97)}
+
+/* list rows */
+.past{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.past button{flex:0 0 112px;scroll-snap-align:start;border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:10px;text-align:left;box-shadow:var(--shadow)}
+.past button .d{font-family:var(--serif);font-size:20px;font-weight:600}
+.past button.unread{background:var(--blush)}
+
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+nav.tabs .in{max-width:480px;margin:0 auto;display:flex}
+nav.tabs button{flex:1;border:0;background:none;padding:6px 0 4px;font-size:11.5px;color:var(--ink3);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--pinkd)}
+nav.tabs button.on svg{transform:translateY(-1px)}
+
+/* sheet / modal */
+.ov{position:fixed;inset:0;background:rgba(59,40,48,.38);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .25s both}
+@keyframes fade{from{opacity:0}}
+.sheet{background:var(--bg);width:100%;max-width:480px;max-height:92vh;overflow-y:auto;border-radius:28px 28px 0 0;padding:14px 18px calc(24px + env(safe-area-inset-bottom,0px));animation:up .38s cubic-bezier(.2,.8,.2,1) both;position:relative}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--blush2);margin:0 auto 12px}
+.x{position:absolute;right:14px;top:12px;border:0;background:var(--blush);color:var(--pinkd);width:34px;height:34px;border-radius:50%;font-size:18px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:90;max-width:88vw;text-align:center;animation:rise .3s both}
+
+/* story */
+.strip{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.strip img{flex:0 0 150px;height:190px;object-fit:cover;border-radius:16px;scroll-snap-align:start;box-shadow:var(--shadow);cursor:zoom-in;background:var(--blush)}
+.when{font-size:12.5px;font-weight:700;color:var(--pink);letter-spacing:.3px}
+.chap{margin:22px 0 6px;padding-left:14px;border-left:2px solid var(--blush2)}
+.lb{position:fixed;inset:0;background:rgba(30,18,24,.94);z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
+.lb img{max-height:78vh;max-width:100%;border-radius:12px;object-fit:contain}
+.lb .nv{position:absolute;top:50%;border:0;background:rgba(255,255,255,.14);color:#fff;width:42px;height:42px;border-radius:50%;font-size:22px}
+.lb .cap{color:#fff;opacity:.8;font-size:13px;margin-top:10px;text-align:center}
+
+/* puzzle */
+.pz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;aspect-ratio:1064/702;background:var(--blush);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.pz div{background-size:300% 300%;transition:opacity .5s, transform .5s;opacity:.0;transform:scale(.9)}
+.pz div.in{opacity:1;transform:none}
+.tray{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;justify-content:center}
+.tray button{width:64px;height:44px;border-radius:8px;border:2px solid #fff;background-size:300% 300%;box-shadow:var(--shadow);transform:rotate(var(--rot));transition:transform .2s}
+.tray button:active{transform:scale(.9)}
+.quote{font-family:var(--serif);font-style:italic;font-size:20px;line-height:1.35;color:var(--ink);text-align:center;min-height:56px;margin:12px 4px 0}
+
+/* flip cards */
+.flip{perspective:800px;height:132px;cursor:pointer}
+.flip .fi{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:14px;display:flex;align-items:center;justify-content:center;text-align:center;border:1px solid var(--line)}
+.flip .f{background:var(--blush);font-family:var(--serif);font-size:20px;font-weight:600;color:var(--pinkd)}
+.flip .b{background:#fff;transform:rotateY(180deg);font-size:13.5px;line-height:1.45}
+
+/* diary */
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mood{border:1.5px solid var(--line);background:var(--paper);border-radius:16px;padding:9px 2px 7px;font-size:11.5px;font-weight:700;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .2s}
+.mood span{font-size:27px}
+.mood.on{background:var(--blush);border-color:var(--pink);color:var(--pinkd);transform:translateY(-2px)}
+.reply{background:var(--blush);border-radius:18px 18px 18px 4px;padding:12px 14px;margin-top:12px;font-size:15px}
+textarea,input[type=text],input[type=date]{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;resize:vertical}
+textarea:focus,input:focus{outline:none;border-color:var(--pink)}
+.mic{width:86px;height:86px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#EE8CA6,#C94C6E);color:#fff;font-size:34px;display:grid;place-items:center;margin:0 auto;box-shadow:0 12px 24px -10px var(--pinkd)}
+.mic.rec{animation:pulse 1.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(222,106,136,.55)}70%{box-shadow:0 0 0 22px rgba(222,106,136,0)}100%{box-shadow:0 0 0 0 rgba(222,106,136,0)}}
+.entry{margin-top:12px}
+.entry img{border-radius:14px;margin-top:10px;max-height:300px;width:100%;object-fit:cover}
+audio{width:100%;margin-top:10px;height:40px}
+.care{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.care button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:8px 2px;font-size:11px;font-weight:700;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:2px;line-height:1.2}
+.care button span{font-size:22px}
+.care button.on{background:var(--sage2);border-color:var(--sage);color:#4E6E54}
+.breathe{width:190px;height:190px;border-radius:50%;margin:16px auto;background:radial-gradient(circle,#fff 0 30%,var(--blush) 31% 100%);display:grid;place-items:center;font-family:var(--serif);font-size:30px;color:var(--pinkd);animation:br 8s ease-in-out infinite}
+@keyframes br{0%,100%{transform:scale(.78)}45%,55%{transform:scale(1)}}
+.slip{background:#fff;border:1.5px dashed var(--blush2);border-radius:18px;padding:18px;text-align:center;font-family:var(--hand);font-size:21px;color:var(--pinkd);min-height:80px;display:grid;place-items:center}
+
+/* surprises */
+.count{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.count div{background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px 0;width:72px;text-align:center}
+.count b{display:block;font-family:var(--serif);font-size:32px;line-height:1;color:var(--pinkd)}
+.count span{font-size:11px;color:var(--ink3);font-weight:700}
+.gift{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:20px;padding:13px 14px;margin-top:10px;box-shadow:var(--shadow)}
+.gift .gi{font-size:28px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--blush);flex:none}
+.gift.lock{box-shadow:none;background:transparent;border-style:dashed}
+.gift.lock .gi{background:#F6F0F2;filter:grayscale(.6)}
+.gift.today{border-color:var(--pink);background:linear-gradient(90deg,#fff,#FFF0F4)}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.shake{animation:shake .35s}
+.bouquet{display:block;margin:0 auto;width:100%;max-width:300px;height:auto}
+.bouquet .fl{cursor:pointer;transition:transform .5s}
+.bouquet .fl.closed{opacity:.35}
+
+/* gate & reveal */
+.full{position:fixed;inset:0;z-index:80;background:radial-gradient(120% 80% at 50% 0%,#fff 0,#FFF3F6 55%,#FCE3EA 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px 22px calc(24px + env(safe-area-inset-bottom,0px));text-align:center;overflow-y:auto}
+.giftbox{width:170px;height:150px;position:relative;margin:22px auto;cursor:pointer}
+.giftbox .bx{position:absolute;bottom:0;left:10px;right:10px;height:100px;background:linear-gradient(160deg,#F7B9C9,#E7859F);border-radius:10px}
+.giftbox .lid{position:absolute;top:22px;left:0;right:0;height:34px;background:linear-gradient(160deg,#F9C6D3,#EB93AA);border-radius:10px;box-shadow:0 6px 10px -6px rgba(120,30,60,.4)}
+.giftbox .rib{position:absolute;left:50%;top:22px;bottom:0;width:22px;transform:translateX(-50%);background:#fff;opacity:.9}
+.giftbox .bow{position:absolute;left:50%;top:0;transform:translateX(-50%);font-size:40px;line-height:1}
+.envbig{width:min(320px,86vw);aspect-ratio:1.45;position:relative;margin:18px auto;background:linear-gradient(160deg,#FFE3EB,#F7C3D1);border-radius:14px;box-shadow:0 24px 40px -24px rgba(150,40,80,.6)}
+.envbig::before{content:"";position:absolute;inset:0 0 40% 0;background:linear-gradient(160deg,#FFF0F4,#FAD2DD);clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .9s ease;z-index:2}
+.envbig.open::before{transform:rotateX(180deg)}
+.envbig .name{position:absolute;left:0;right:0;bottom:16px;font-family:var(--hand);font-size:22px;color:var(--pinkd)}
+.wax{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);width:78px;height:78px;z-index:3;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#EA8AA3,#B13D5C);color:#FFE6EE;font-family:var(--serif);font-size:38px;font-weight:600;box-shadow:0 6px 14px -4px rgba(110,20,45,.6);touch-action:none;user-select:none;-webkit-user-select:none}
+.wax svg{position:absolute;inset:-8px;width:94px;height:94px;transform:rotate(-90deg)}
+.wax circle{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-dasharray:276;stroke-dashoffset:276}
+.wax.crack{animation:crack .5s forwards}
+@keyframes crack{to{transform:translate(-50%,-50%) scale(1.4);opacity:0}}
+.lines p{opacity:0;transform:translateY(8px);transition:opacity .9s,transform .9s;margin:0 0 12px;line-height:1.6}
+.lines p.on{opacity:1;transform:none}
+.scatter{position:relative;width:min(340px,90vw);height:min(420px,62vh);margin:10px auto}
+.scatter .polaroid{position:absolute;width:46%;animation:drop .9s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes drop{from{transform:translateY(-60vh) rotate(0);opacity:0}}
+.cake{font-size:96px;line-height:1;position:relative;margin:20px auto;cursor:pointer;user-select:none}
+.flame{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:16px;height:26px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#FFF6C8,#FFB347 60%,#FF7A59);animation:flick .25s infinite alternate;box-shadow:0 0 18px 6px rgba(255,190,90,.6)}
+@keyframes flick{to{transform:translateX(-50%) scale(1.08,.94) rotate(3deg)}}
+.petal{position:fixed;top:-20px;z-index:95;pointer-events:none;font-size:20px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.splat{position:fixed;border-radius:50%;pointer-events:none;z-index:96;mix-blend-mode:multiply;animation:spl .5s ease-out both}
+@keyframes spl{from{transform:translate(-50%,-50%) scale(.1)}to{transform:translate(-50%,-50%) scale(1)}}
+.skip{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));right:16px;border:0;background:rgba(255,255,255,.8);border-radius:999px;padding:6px 12px;font-size:13px;color:var(--ink2);font-weight:700;z-index:85}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.breath{display:none}}
+</style>
+</head>
+<body>
+<div class="breath" id="breath" aria-hidden="true"></div>
+<div class="app" id="app"><div style="padding-top:40vh;text-align:center" class="mut">Khul raha hai…</div></div>
+<nav class="tabs" id="tabs" hidden><div class="in"></div></nav>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+(function(){
+"use strict";
+let C = null, NOTES = null;
+const CFG = window.FP_CONFIG || {};
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PH = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+const MCACHE = {};
+const img = id => !id ? "" : (MCACHE[id] || (PH + "#" + id));
+const p2 = n => String(n).padStart(2, "0");
+const DAY = 864e5;
+const parseD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const iso = d => d.getFullYear() + "-" + p2(d.getMonth()+1) + "-" + p2(d.getDate());
+const dd = (a, b) => Math.round((parseD(iso(a)) - parseD(iso(b))) / DAY);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const WK = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const fmt = d => d.getDate() + " " + MON[d.getMonth()];
+const fmtY = d => d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear();
+const LS = {
+  get(k, f){ try { const v = localStorage.getItem(k); return v == null ? f : JSON.parse(v); } catch(e){ return f; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+const SS = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v); } catch(e){} } };
+
+/* ---------- time ---------- */
+let START, END, BDAY, TOTAL;
+function setContent(c, n){ C = c; NOTES = n; START = parseD(C.start); END = parseD(C.end); BDAY = parseD(C.birthday); TOTAL = dd(END, START) + 1; }
+function today(){ const s = SS.get("simDate"); if (s) return parseD(s); const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function nowFull(){ const s = SS.get("simDate"); const n = new Date(); if (!s) return n; const d = parseD(s); d.setHours(n.getHours(), n.getMinutes(), n.getSeconds()); return d; }
+function dayNo(){ return dd(today(), START) + 1; }
+function nick(){ return C.nicks[Math.abs(dd(today(), START)) % C.nicks.length]; }
+function greet(){ const h = nowFull().getHours(); return h < 5 ? "Still awake, night owl" : h < 12 ? "Good morning" : h < 17 ? "Hello" : h < 21 ? "Good evening" : "Good night"; }
+
+/* ---------- state ---------- */
+let role = { known:false, owner:false, signedIn:false, previewAs:false };
+let stateReady = false;
+const ro = () => role.owner || role.previewAs;
+let session = LS0("fp_session"), online = false, me = "";
+function LS0(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+const blank = () => ({ opened:{}, letters:{}, gifts:{}, reveal:0, puzzle:0, bonus:0 });
+let ST = Object.assign(blank(), LS.get("fy_state", {}));
+let overrides = {}, diary = LS.get("fy_diary", []), care = {}, dream = LS.get("fy_dream", {}), bucket = LS.get("fy_bucket", {done:{}, extra:[]}), redeemed = [];
+let saveTimer = null, saving = false, dirty = false;
+
+function persist(){
+  if (ro()) return;
+  LS.set("fy_state", ST); dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 1200);
+}
+async function flush(){
+  if (saving || !dirty || ro() || !online) return;
+  saving = true; dirty = false;
+  try { await api("save", { kind:"state", data: JSON.parse(JSON.stringify(ST)) }); } catch(e){ dirty = true; }
+  saving = false; if (dirty) saveTimer = setTimeout(flush, 4000);
+}
+function mergeState(remote){
+  const r = Object.assign(blank(), remote || {}), m = blank();
+  for (const k of ["opened","gifts"]) m[k] = Object.assign({}, r[k], ST[k]);
+  m.letters = Object.assign({}, r.letters); for (const k in ST.letters) m.letters[k] = Math.max(ST.letters[k]||0, m.letters[k]||0);
+  m.reveal = Math.max(r.reveal||0, ST.reveal||0); m.puzzle = Math.max(r.puzzle||0, ST.puzzle||0); m.bonus = Math.max(r.bonus||0, ST.bonus||0);
+  return m;
+}
+function points(){ const spent = redeemed.reduce((a, r) => a + (C.vouchers[r.v] ? C.vouchers[r.v].c : 0), 0); return Object.keys(ST.opened).length * 2 + (ST.bonus||0) - spent; }
+function noteFor(k){ const o = overrides[k]; const base = NOTES[k] || {t:"", p:null}; return o && o.t ? { t:o.t, p: o.p !== undefined ? o.p : base.p, edited:true } : base; }
+
+/* ---------- ui helpers ---------- */
+function toast(t){ const el = document.createElement("div"); el.className = "toast"; el.textContent = t; document.body.appendChild(el); setTimeout(() => el.remove(), 2600); }
+function sheet(html, onMount, cls){
+  const ov = document.createElement("div"); ov.className = "ov";
+  ov.innerHTML = '<div class="sheet ' + (cls||"") + '" role="dialog" aria-modal="true"><div class="grab"></div><button class="x" aria-label="Close">×</button>' + html + '</div>';
+  const close = () => { ov.remove(); document.removeEventListener("keydown", kd); };
+  const kd = e => { if (e.key === "Escape") close(); };
+  ov.addEventListener("click", e => { if (e.target === ov) close(); });
+  ov.querySelector(".x").onclick = close; document.addEventListener("keydown", kd);
+  document.body.appendChild(ov); if (onMount) onMount(ov.querySelector(".sheet"), close);
+  return close;
+}
+function petals(n, chars){
+  chars = chars || ["🌸","💮","🤍","🌷","✨"];
+  for (let i = 0; i < (n||28); i++){
+    const p = document.createElement("div"); p.className = "petal"; p.textContent = chars[i % chars.length];
+    p.style.left = Math.random()*100 + "vw"; p.style.animationDuration = (2.6 + Math.random()*2.4) + "s"; p.style.animationDelay = Math.random()*0.8 + "s"; p.style.fontSize = (14 + Math.random()*14) + "px";
+    document.body.appendChild(p); setTimeout(() => p.remove(), 6000);
+  }
+}
+function breath(){ const b = $("#breath"); if (!b || b.childElementCount) return; for (let i = 0; i < 9; i++){ const e = document.createElement("i"); e.style.left = (5 + Math.random()*90) + "%"; e.style.top = "-20px"; e.style.animationDelay = (-Math.random()*26) + "s"; e.style.animationDuration = (22 + Math.random()*14) + "s"; e.style.transform = "scale(" + (0.7 + Math.random()*0.8) + ")"; b.appendChild(e); } }
+function songLinks(i){ const s = C.songs[i]; if (!s) return ""; const q = encodeURIComponent(s.t + " " + s.a); return '<div class="card" style="margin-top:14px;padding:14px"><div class="tiny">Saath mein suno</div><div style="font-weight:700;margin:2px 0 8px">🎵 ' + esc(s.t) + ' <span class="mut small">· ' + esc(s.a) + '</span></div><div class="row"><a class="btn soft" style="text-decoration:none;font-size:14px;padding:9px 14px" target="_blank" rel="noopener" href="https://music.apple.com/in/search?term=' + q + '"> Apple Music</a><a class="btn soft" style="text-decoration:none;font-size:14px;padding:9px 14px" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '">YouTube</a></div></div>'; }
+function lightbox(list, i){
+  const lb = document.createElement("div"); lb.className = "lb";
+  const draw = () => { lb.innerHTML = '<button class="x" style="top:calc(14px + env(safe-area-inset-top,0px))" aria-label="Close">×</button><img src="' + esc(img(list[i])) + '" alt="Hum dono"><div class="cap">' + (i+1) + " / " + list.length + '</div><button class="nv" style="left:10px" aria-label="Previous">‹</button><button class="nv" style="right:10px" aria-label="Next">›</button>';
+    lb.querySelector(".x").onclick = () => lb.remove(); const nv = lb.querySelectorAll(".nv"); nv[0].onclick = e => { e.stopPropagation(); i = (i - 1 + list.length) % list.length; draw(); }; nv[1].onclick = e => { e.stopPropagation(); i = (i + 1) % list.length; draw(); }; };
+  let sx = 0; lb.addEventListener("touchstart", e => sx = e.touches[0].clientX, {passive:true});
+  lb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50){ i = (i + (dx < 0 ? 1 : -1) + list.length) % list.length; draw(); } });
+  draw(); document.body.appendChild(lb);
+}
+
+/* ---------- icons ---------- */
+const IC = {
+  aaj:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 13l9-5.5"/><rect x="3" y="5" width="18" height="14" rx="3"/></svg>',
+  letters:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  hum:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>',
+  diary:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
+  gift:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M12 9v11M3 13h18M12 9S10.5 4 8 4.5 7 9 12 9zm0 0s1.5-5 4-4.5S17 9 12 9z"/></svg>'
+};
+const TABS = [["aaj","Aaj"],["letters","Chitthiyan"],["hum","Hum"],["diary","Diary"],["gift","Surprises"]];
+let tab = "aaj";
+
+/* ---------- render shell ---------- */
+function header(title, sub){
+  const t = today(); const sim = SS.get("simDate");
+  return (sim ? '<div class="preview"><span>Preview: ' + fmtY(t) + '</span><button id="endsim">Back to today</button></div>' : "") +
+    '<div class="top"><div><div class="date">' + WK[t.getDay()] + ", " + fmt(t) + '</div><h1>' + title + '</h1>' + (sub ? '<div class="mut small" style="margin-top:4px">' + sub + '</div>' : "") + '</div>' +
+    (role.owner ? '<button class="ownerbtn" id="corner">⟦M⟧’s corner</button>' : "") + '</div>' +
+    (role.owner ? '<div class="preview" style="background:#F2F7F3;border-color:#BFD5C4;color:#4E6E54"><span>You’re viewing as ⟦M⟧. Nothing you tap here counts for ⟦H⟧.</span></div>' : "");
+}
+function render(){
+  if (gateNeeded()) return;
+  const v = { aaj:vAaj, letters:vLetters, hum:vHum, diary:vDiary, gift:vGift }[tab];
+  $("#app").innerHTML = v();
+  const tb = $("#tabs"); tb.hidden = false;
+  tb.querySelector(".in").innerHTML = TABS.map(([k, l]) => '<button data-tab="' + k + '" class="' + (k === tab ? "on" : "") + '" aria-label="' + l + '">' + IC[k] + l + '</button>').join("");
+  tb.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => go(b.dataset.tab));
+  const es = $("#endsim"); if (es) es.onclick = () => { SS.set("simDate", null); render(); };
+  const cn = $("#corner"); if (cn) cn.onclick = corner;
+  ({ aaj:bAaj, letters:bLetters, hum:bHum, diary:bDiary, gift:bGift })[tab]();
+}
+function go(t, after){ tab = t; render(); window.scrollTo(0, 0); if (after) setTimeout(after, 60); }
+
+/* ---------- gate (before birthday) & reveal ---------- */
+let gateTimer = null;
+function gateNeeded(){
+  const t = today();
+  if (!role.known || !stateReady){ $("#tabs").hidden = true; if (!$("#gate") && !$("#reveal")) $("#app").innerHTML = '<div style="padding-top:42vh;text-align:center" class="hand mut">Khul raha hai…</div>'; return true; }
+  if (t < BDAY && !role.owner){ showGate(); return true; }
+  if (t >= BDAY && !ST.reveal && !role.owner && !$("#reveal")){ reveal(); return true; }
+  if ($("#reveal")) return true;
+  return false;
+}
+function showGate(){
+  $("#tabs").hidden = true;
+  $("#app").innerHTML = '<div class="full" id="gate"><div class="tiny">⟦M⟧ ki taraf se</div><h1 style="margin-top:6px">For ⟦H⟧</h1><div class="giftbox" id="gbox"><div class="bx"></div><div class="lid"></div><div class="rib"></div><div class="bow">🎀</div></div><p class="hand" style="font-size:21px;margin:0 0 12px">Open me on 27 December,<br>aapke birthday pe 🤍</p><div class="count" id="gcount"></div><p class="tiny" id="gmsg" style="margin-top:16px;min-height:20px"></p></div>';
+  const tick = () => { const ms = BDAY - nowFull(); if (ms <= 0){ clearInterval(gateTimer); render(); return; } const d = Math.floor(ms/DAY), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60; const c = $("#gcount"); if (c) c.innerHTML = [[d,"din"],[h,"ghante"],[m,"min"],[s,"sec"]].map(([n,l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join(""); };
+  clearInterval(gateTimer); tick(); gateTimer = setInterval(tick, 1000);
+  const lines = ["Not yet, ⟦n⟧ 😄","So impatient! Thoda sabar 🤭","Still sealed, baby pie 🔒","On your birthday, promise 🎂"]; let i = 0;
+  $("#gbox").onclick = () => { const g = $("#gbox"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); $("#gmsg").textContent = lines[i++ % lines.length]; };
+}
+function reveal(){
+  clearInterval(gateTimer); $("#tabs").hidden = true;
+  const wrap = document.createElement("div"); wrap.className = "full"; wrap.id = "reveal"; document.body.appendChild(wrap);
+  const skip = document.createElement("button"); skip.className = "skip"; skip.textContent = "Skip"; skip.onclick = finish; document.body.appendChild(skip);
+  let alive = true;
+  function finish(){ if (!alive) return; alive = false; wrap.remove(); skip.remove(); if (!ST.reveal){ ST.reveal = Date.now(); persist(); } render(); }
+  // step 1: sealed envelope, press & hold
+  wrap.innerHTML = '<div class="tiny">27 December</div><h1 style="margin:4px 0 2px">Happy birthday,<br>⟦N⟧</h1><div class="envbig" id="eb"><button class="wax" id="wax" aria-label="Hold to break the seal">P<svg viewBox="0 0 94 94"><circle cx="47" cy="47" r="44"/></svg></button><div class="name">For ⟦H⟧, on her 24th</div></div><p class="mut" id="hint">Press and hold the seal 🤍</p>';
+  const wax = $("#wax"), ring = wax.querySelector("circle"); let t0 = 0, raf = 0, done = false;
+  const step = () => { const p = Math.min(1, (performance.now() - t0) / 1300); ring.style.strokeDashoffset = 276 * (1 - p); if (p >= 1){ done = true; openEnv(); } else raf = requestAnimationFrame(step); };
+  const down = e => { e.preventDefault(); if (done) return; t0 = performance.now(); raf = requestAnimationFrame(step); };
+  const up = () => { if (done) return; cancelAnimationFrame(raf); ring.style.transition = "stroke-dashoffset .3s"; ring.style.strokeDashoffset = 276; setTimeout(() => ring.style.transition = "", 300); };
+  wax.addEventListener("pointerdown", down); wax.addEventListener("pointerup", up); wax.addEventListener("pointerleave", up); wax.addEventListener("pointercancel", up);
+  wax.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && !done){ done = true; openEnv(); } });
+  function openEnv(){
+    if (navigator.vibrate) try { navigator.vibrate(30); } catch(e){}
+    wax.classList.add("crack"); $("#eb").classList.add("open"); $("#hint").textContent = "";
+    setTimeout(letterStep, 1000);
+  }
+  function letterStep(){
+    if (!alive) return;
+    wrap.style.justifyContent = "flex-start";
+    wrap.innerHTML = '<div class="letter rise" style="background-image:none;max-width:420px;width:100%;text-align:left;margin-top:calc(30px + env(safe-area-inset-top,0px))"><div class="lines hand" id="lines">' + C.birthdayLetter.map((l, i) => '<p' + (i === C.birthdayLetter.length - 1 ? ' class="sig" style="opacity:0"' : '') + '>' + esc(l) + '</p>').join("") + '</div></div><button class="btn" id="nx" style="margin-top:18px;opacity:0;transition:opacity .6s">There’s more →</button>';
+    const ps = $$("#lines p"); let k = 0; let tm;
+    const next = () => { if (!alive) return; if (k < ps.length){ ps[k].classList.add("on"); ps[k].style.opacity = 1; k++; tm = setTimeout(next, 1700); } else $("#nx").style.opacity = 1; };
+    next();
+    wrap.onclick = e => { if (e.target.id === "nx") return; clearTimeout(tm); next(); };
+    $("#nx").onclick = e => { e.stopPropagation(); wrap.onclick = null; photoStep(); };
+  }
+  function photoStep(){
+    if (!alive) return; wrap.style.justifyContent = "center";
+    const ph = C.birthdayPhotos;
+    const pos = [[2,2,-8],[52,0,6],[26,16,-3],[0,40,5],[50,36,-6],[24,52,4],[4,64,-4],[52,62,7]];
+    wrap.innerHTML = '<h2>Our little world</h2><p class="mut small" style="margin:4px 0 0">Every photo is a day I want to live again 🥹</p><div class="scatter">' + ph.map((p, i) => { const [x, y, r] = pos[i % pos.length]; return '<div class="polaroid" style="left:' + x + '%;top:' + y + '%;transform:rotate(' + r + 'deg);animation-delay:' + (i * 0.45) + 's"><img src="' + esc(img(p)) + '" alt=""></div>'; }).join("") + '</div><button class="btn" id="nx" style="opacity:0;transition:opacity .6s">One more thing…</button>';
+    setTimeout(() => { const n = $("#nx"); if (n) n.style.opacity = 1; }, ph.length * 450 + 600);
+    $("#nx").onclick = videoStep;
+  }
+  function videoStep(){
+    if (!alive) return;
+    wrap.innerHTML = '<h2>This smile 🥰</h2><p class="mut small" style="margin:4px 0 12px">When you look at me like this, I forget everything else.</p><video id="vid" src="' + esc(img("v1")) + '" poster="' + esc(img("v1p")) + '" playsinline controls style="width:min(300px,80vw);max-height:58vh;border-radius:18px;box-shadow:var(--shadow);background:#000"></video><button class="btn" id="nx" style="margin-top:16px">Now, cake! 🎂</button>';
+    const v = $("#vid"); try { const pr = v.play(); if (pr) pr.catch(() => {}); } catch(e){}
+    $("#nx").onclick = () => { try { v.pause(); } catch(e){} cakeStep(); };
+  }
+  function cakeStep(){
+    if (!alive) return;
+    wrap.innerHTML = '<h2>24 ki ho gayi 🎉</h2><p class="mut" style="margin:6px 0 0">Close your eyes, make a wish,<br>then tap the candle 🕯️</p><div class="cake" id="cake" role="button" aria-label="Blow out the candle"><div class="flame" id="flame"></div>🎂</div><p class="hand" id="wish" style="min-height:60px;font-size:21px"></p><button class="btn" id="nx" style="opacity:0;transition:opacity .6s">Come, see your little world 🎀</button>';
+    $("#cake").onclick = () => { const f = $("#flame"); if (!f) return; f.remove(); petals(40); $("#wish").textContent = "Aapki wish, meri bhi wish. Happy birthday, ⟦H⟧ 🤍"; $("#nx").style.opacity = 1; };
+    $("#nx").onclick = finish;
+  }
+}
+
+/* ---------- AAJ ---------- */
+function vAaj(){
+  const t = today(), n = dayNo(), k = iso(t);
+  const inRange = n >= 1 && n <= TOTAL;
+  const done = Math.max(0, Math.min(TOTAL, n)), left = Math.max(0, TOTAL - done), p = done / TOTAL;
+  const gifts = C.gifts.filter(g => g.d === k);
+  const chap = C.chapters.find(c => c.start === k);
+  const note = inRange ? noteFor(k) : null; const opened = !!ST.opened[k];
+  let h = header(greet() + ",<br>" + esc(nick()));
+  h += '<div class="card hero" id="hero" role="button" aria-label="Countdown"><div class="frame"><img class="half l" id="hl" src="' + esc(img("halfL")) + '" alt="Painting, left half"><img class="half r" id="hr" src="' + esc(img("halfR")) + '" alt="Painting, right half"><div class="gapheart" id="gh">🤍</div></div>';
+  h += '<div id="heroTxt">' + heroText(false, n, done, left) + '</div><div class="bar"><i id="hbar" style="width:0"></i></div><div class="tiny" style="margin-top:6px">Every day, our painting’s two halves come a little closer</div></div>';
+  gifts.forEach(g => { h += '<button class="gift today" data-gift="' + esc(g.d) + '" style="margin-top:14px"><div class="gi">' + g.e + '</div><div><div class="when">AAJ KA SURPRISE</div><b style="font-family:var(--serif);font-size:20px">' + esc(g.t) + '</b></div></button>'; });
+  if (chap) h += '<button class="gift today" data-chap="' + chap.n + '" style="margin-top:10px"><div class="gi">💐</div><div><div class="when">NAYA CHAPTER</div><b style="font-family:var(--serif);font-size:20px">Chapter ' + chap.n + ': ' + esc(chap.t) + '</b></div></button>';
+  h += '<div class="sec"><h2>Aaj ki chitthi 💌</h2>' + (inRange ? '<span class="tiny">Day ' + n + '</span>' : '') + '</div>';
+  if (!inRange) h += '<div class="card"><p class="hand" style="margin:0">' + (n > TOTAL ? "No more chitthis needed. I’m right in front of you 🤍" : "Your first chitthi opens on 25 December 💌") + '</p></div>';
+  else if (!opened) h += '<div class="env" id="env" role="button" aria-label="Open today’s letter"><div class="seal">S</div><div class="meta"><div class="hand" style="font-size:20px">⟦H⟧ ke liye</div><div class="tiny">Tap to open, baby pie</div></div></div>';
+  else h += noteCard(k, note);
+  h += '<div class="row" style="margin-top:14px;justify-content:space-between"><button class="chip" id="pts">🍫 ' + points() + ' brownie points</button><span class="tiny">Har chitthi = 2 points</span></div>';
+  h += '<div class="sec"><h2>Whenever you need me</h2></div><div class="grid2">' +
+    tile("q-diary","☁️","Aapka din kaisa tha?","Tell me in your diary") + tile("q-voice","🎙️","Bolo na","Send me a voice note") +
+    tile("q-pause","🫖","10 min, just you","⟦H⟧'s time") + tile("q-letters","💌","Open when…", C.openWhen.length + " letters") + '</div>';
+  const pastKeys = []; for (let i = Math.min(done, TOTAL) - (inRange ? 1 : 0); i >= 1; i--) pastKeys.push(iso(new Date(START.getFullYear(), START.getMonth(), START.getDate() + i - 1)));
+  if (pastKeys.length){ h += '<div class="sec"><h2>Earlier chitthis</h2><span class="tiny">' + pastKeys.length + '</span></div><div class="past">' + pastKeys.map(pk => { const d = parseD(pk); return '<button data-past="' + pk + '" class="' + (ST.opened[pk] ? "" : "unread") + '"><div class="tiny">Day ' + (dd(d, START) + 1) + '</div><div class="d">' + fmt(d) + '</div><div class="tiny">' + (ST.opened[pk] ? "Read 🤍" : "Still sealed ✉️") + '</div></button>'; }).join("") + '</div>'; }
+  return h;
+}
+function heroText(alt, n, done, left){
+  if (n < 1) return '<div class="big">' + (1 - n) + '</div><div class="mut">din baaki, safar shuru hone mein</div>';
+  if (n > TOTAL) return '<div class="big">🤍</div><div class="mut">Painting poori ho gayi. Hum saath hain.</div>';
+  if (left === 0) return '<div class="big">Aaj!</div><div class="mut">Ball pe milenge 💃🕺</div>';
+  return alt ? '<div class="big">' + done + '</div><div class="mut">days done, Day ' + n + ' of ' + TOTAL + '</div>' : '<div class="big">' + left + '</div><div class="mut">more days, then we meet at the ball 💃</div>';
+}
+function tile(id, e, t, s){ return '<button class="tile" id="' + id + '"><span class="e">' + e + '</span><span><b>' + t + '</b><span class="tiny">' + s + '</span></span></button>'; }
+function noteCard(k, note){
+  const d = parseD(k);
+  return '<div class="letter rise"><div class="tiny" style="margin-bottom:4px">Day ' + (dd(d, START) + 1) + ' · ' + fmt(d) + '</div><p class="hand" style="margin:0">' + esc(note.t) + '</p><p class="sig">— ⟦M⟧</p>' + (note.p && img(note.p) ? '<div class="polaroid" style="margin:12px auto 0;max-width:230px;transform:rotate(-2deg)"><img src="' + esc(img(note.p)) + '" alt=""></div>' : '') + '</div>';
+}
+function bAaj(){
+  const n = dayNo(), done = Math.max(0, Math.min(TOTAL, n)), left = TOTAL - done, p = done / TOTAL;
+  const g = (1 - p) * 11, rot = (1 - p) * 4, sc = 0.8 + 0.2 * p;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    const L = $("#hl"), R = $("#hr"); if (!L) return;
+    L.style.transform = "translateX(-" + g + "%) rotate(-" + rot + "deg) scale(" + sc + ")"; R.style.transform = "translateX(" + g + "%) rotate(" + rot + "deg) scale(" + sc + ")";
+    $("#gh").style.opacity = p >= 1 ? 0 : 1; $("#hbar").style.width = (p * 100) + "%";
+  }));
+  let alt = false; $("#hero").onclick = () => { alt = !alt; $("#heroTxt").innerHTML = heroText(alt, n, done, left); };
+  const env = $("#env");
+  if (env) env.onclick = () => {
+    const k = iso(today()); env.classList.add("open");
+    setTimeout(() => { env.outerHTML = noteCard(k, noteFor(k)); if (!ST.opened[k]){ ST.opened[k] = Date.now(); persist(); $("#pts").textContent = "🍫 " + points() + " brownie points"; toast("+2 brownie points 🍫"); } }, 650);
+  };
+  $$("[data-gift]").forEach(b => b.onclick = () => openGift(b.dataset.gift));
+  $$("[data-chap]").forEach(b => b.onclick = () => openChapter(+b.dataset.chap));
+  $$("[data-past]").forEach(b => b.onclick = () => { const k = b.dataset.past; sheet(noteCard(k, noteFor(k))); if (!ST.opened[k]){ ST.opened[k] = Date.now(); persist(); b.classList.remove("unread"); b.querySelector(".tiny:last-child").textContent = "Read 🤍"; } });
+  $("#pts").onclick = () => go("hum", () => { const v = $("#vouchers"); if (v) v.scrollIntoView({behavior:"smooth"}); });
+  $("#q-diary").onclick = () => go("diary");
+  $("#q-voice").onclick = () => go("diary", () => { const v = $("#voiceBox"); if (v) v.scrollIntoView({behavior:"smooth", block:"center"}); });
+  $("#q-pause").onclick = pause;
+  $("#q-letters").onclick = () => go("letters");
+}
+
+/* ---------- LETTERS ---------- */
+function vLetters(){
+  let h = header("Open when…", "Whenever you need one, open it. As many times as you like 💌");
+  h += '<div class="grid2">' + C.openWhen.map((l, i) => '<button class="tile" data-letter="' + l.id + '" style="background:' + (i % 3 === 0 ? "#FFF0F4" : i % 3 === 1 ? "#fff" : "#FFF7F0") + '"><span class="e">' + l.e + '</span><span><b>' + esc(l.t) + '</b><span class="tiny">' + (ST.letters[l.id] ? "Khola " + ST.letters[l.id] + " baar" : "Sealed ✉️") + '</span></span></button>').join("") + '</div>';
+  h += '<div class="sec"><h2>Monthly letters</h2></div>';
+  C.chapters.forEach(c => { const open = parseD(c.start) <= today(); h += '<button class="gift ' + (open ? "" : "lock") + '" data-chap="' + c.n + '"><div class="gi">' + (open ? "💐" : "🔒") + '</div><div><div class="when">CHAPTER ' + c.n + '</div><b style="font-family:var(--serif);font-size:19px">' + esc(c.t) + '</b><div class="tiny">' + (open ? "Open 💐" : "Khulega " + fmt(parseD(c.start))) + '</div></div></button>'; });
+  return h;
+}
+function openLetter(id){
+  const l = C.openWhen.find(x => x.id === id); if (!l) return;
+  sheet('<div class="tiny">' + l.e + ' Open</div><h2 style="margin:2px 40px 14px 0">' + esc(l.t) + '</h2>' + (img(l.photo) ? '<div class="polaroid" style="max-width:210px;margin:0 auto 16px;transform:rotate(2deg)"><img src="' + esc(img(l.photo)) + '" alt=""></div>' : "") + '<div class="letter"><p class="hand" style="margin:0">' + esc(l.b) + '</p><p class="sig">— ⟦M⟧</p></div>' + songLinks(l.song));
+  ST.letters[id] = (ST.letters[id] || 0) + 1; persist();
+}
+function bLetters(){
+  $$("[data-letter]").forEach(b => b.onclick = () => { openLetter(b.dataset.letter); setTimeout(() => { const t = b.querySelector(".tiny"); if (t) t.textContent = "Khola " + ST.letters[b.dataset.letter] + " baar"; }, 100); });
+  $$("[data-chap]").forEach(b => b.onclick = () => openChapter(+b.dataset.chap, b));
+}
+function openChapter(n, btn){
+  const c = C.chapters.find(x => x.n === n); if (!c) return;
+  if (parseD(c.start) > today()){ if (btn){ btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } toast("Yeh chapter " + fmt(parseD(c.start)) + " ko khulega 🔒"); return; }
+  sheet('<div class="when">CHAPTER ' + c.n + '</div><h2 style="margin:2px 40px 14px 0">' + esc(c.t) + '</h2>' + (img(c.photo) ? '<img src="' + esc(img(c.photo)) + '" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin-bottom:14px">' : "") + '<div class="letter"><p class="hand" style="margin:0">' + esc(c.letter) + '</p><p class="sig">— ⟦M⟧</p></div><div class="card" style="margin-top:14px;text-align:center;background:var(--blush)"><div class="hand" style="color:var(--pinkd)">' + esc(c.gift) + '</div></div>');
+  petals(18, ["🌸","🤍"]);
+}
+
+/* ---------- HUM ---------- */
+function together(){
+  const a = parseD(C.proposed), b = today(); let y = b.getFullYear() - a.getFullYear(), m = b.getMonth() - a.getMonth(), d = b.getDate() - a.getDate();
+  if (d < 0){ m--; d += new Date(b.getFullYear(), b.getMonth(), 0).getDate(); } if (m < 0){ y--; m += 12; }
+  return [y, m, d];
+}
+let pzPlaced = null;
+function vHum(){
+  const [y, m, d] = together(); const days = dd(today(), parseD(C.proposed));
+  let h = header("Hum", "Our story, piece by piece 🧩");
+  h += '<div class="card" style="text-align:center;background:linear-gradient(180deg,#fff,#FFF3F6)"><div class="tiny">Together since 25 May 2025</div><div class="count" style="margin-top:10px"><div><b>' + y + '</b><span>saal</span></div><div><b>' + m + '</b><span>mahine</span></div><div><b>' + d + '</b><span>din</span></div></div><div class="tiny" style="margin-top:10px">Yaani ' + days + ' din, aur ginti jaari hai</div></div>';
+  // puzzle
+  const placed = pzPlaced || (ST.puzzle ? [0,1,2,3,4,5,6,7,8] : []);
+  pzPlaced = placed;
+  h += '<div class="chap"><div class="when">18 MAY 2025</div><h2>The puzzle</h2><div class="mut small">Our first chat on Hinge. Place each piece to unlock a line.</div></div>';
+  h += '<div class="pz" id="pz">' + [0,1,2,3,4,5,6,7,8].map(i => '<div data-slot="' + i + '" class="' + (placed.includes(i) ? "in" : "") + '" style="background-image:url(' + esc(img("painting")) + ');background-position:' + (i % 3) * 50 + '% ' + Math.floor(i / 3) * 50 + '%"></div>').join("") + '</div>';
+  h += '<div class="quote" id="pzq">' + (placed.length === 9 ? "Puzzle solved. For a lifetime. 🧩" : "Pick a piece from below 👇") + '</div><div class="tray" id="tray"></div>';
+  // chapters
+  C.story.filter(s => s.k !== "puzzle").forEach(s => {
+    h += '<div class="chap"><div class="when">' + esc(s.when).toUpperCase() + '</div><h2>' + esc(s.t) + '</h2><div class="mut small">' + esc(s.sub) + '</div></div>';
+    if (s.text) h += '<p style="margin:6px 0 4px">' + esc(s.text) + '</p>';
+    if (s.photos) h += '<div class="strip">' + s.photos.map((p, i) => '<img loading="lazy" src="' + esc(img(p)) + '" alt="" data-lb="' + s.k + '" data-i="' + i + '">').join("") + '</div>';
+    if (s.k === "between") h += '<button class="card" id="playvid" style="width:100%;display:flex;gap:14px;align-items:center;text-align:left;margin-top:4px"><img src="' + esc(img("v1p")) + '" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:12px"><div><b style="font-family:var(--serif);font-size:19px">Woh video ▶</b><div class="tiny">Pillar ke neeche, tum mujhe dekhte hue</div></div></button>';
+  });
+  // songs
+  h += '<div class="sec"><h2>Our songs</h2></div>' + C.songs.map((s, i) => { const q = encodeURIComponent(s.t + " " + s.a); return '<div class="card" style="margin-bottom:10px;padding:14px 16px"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>' + esc(s.t) + '</b> <span class="mut small">· ' + esc(s.a) + '</span><div class="small mut" style="margin-top:2px">' + esc(s.why) + '</div></div></div><div class="row" style="margin-top:10px"><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://music.apple.com/in/search?term=' + q + '"> Apple Music</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=' + q + '">YouTube</a></div></div>'; }).join("");
+  // bucket
+  const all = C.bucket.concat(bucket.extra || []);
+  h += '<div class="sec"><h2>Jab wapas aaunga</h2><span class="tiny">' + Object.keys(bucket.done || {}).length + '/' + all.length + '</span></div><div class="card" style="padding:8px 14px">' + all.map((b, i) => '<label class="row" style="padding:10px 0;border-bottom:1px solid var(--line);gap:12px"><input type="checkbox" data-bk="' + i + '" ' + ((bucket.done || {})[i] ? "checked" : "") + ' style="width:20px;height:20px;accent-color:var(--pink)"><span>' + esc(b) + '</span></label>').join("") + '<div class="row" style="padding:10px 0"><input type="text" id="bkNew" placeholder="Add your own wish…" maxlength="80"><button class="btn soft" id="bkAdd" style="padding:10px 14px">Add</button></div></div>';
+  // vouchers
+  const pts = points();
+  h += '<div class="sec" id="vouchers"><h2>Brownie vouchers</h2><span class="chip">🍫 ' + pts + '</span></div><div class="mut small" style="margin:-4px 0 8px">Every chitthi you open = 2 points. Redeem them, and I’ll make it happen when I’m back 🍫</div>';
+  h += C.vouchers.map((v, i) => { const r = redeemed.filter(x => x.v === i); return '<div class="gift' + (pts >= v.c ? "" : " lock") + '"><div class="gi">' + v.e + '</div><div style="flex:1"><b>' + esc(v.t) + '</b><div class="tiny">' + v.c + ' points' + (r.length ? " · Redeemed " + r.length + "×" : "") + '</div></div><button class="btn' + (pts >= v.c ? "" : " ghost") + '" data-redeem="' + i + '" style="padding:8px 14px;font-size:14px" ' + (pts >= v.c ? "" : "disabled") + '>Redeem</button></div>'; }).join("");
+  return h;
+}
+function bHum(){
+  // puzzle tray
+  const tray = $("#tray");
+  const drawTray = () => {
+    const left = [0,1,2,3,4,5,6,7,8].filter(i => !pzPlaced.includes(i));
+    const order = left.map(i => [i, (i * 7 + 3) % 11]).sort((a, b) => a[1] - b[1]).map(a => a[0]);
+    tray.innerHTML = order.map(i => '<button data-pc="' + i + '" aria-label="Puzzle piece" style="--rot:' + (((i * 37) % 13) - 6) + 'deg;background-image:url(' + esc(img("painting")) + ');background-position:' + (i % 3) * 50 + '% ' + Math.floor(i / 3) * 50 + '%"></button>').join("");
+    tray.querySelectorAll("[data-pc]").forEach(b => b.onclick = () => {
+      const i = +b.dataset.pc; pzPlaced.push(i); $('[data-slot="' + i + '"]').classList.add("in");
+      $("#pzq").textContent = "“" + C.puzzle[pzPlaced.length - 1] + "”";
+      if (pzPlaced.length === 9){ setTimeout(() => { $("#pzq").innerHTML = "Puzzle solved. For a lifetime. 🧩<br><span class='tiny'>Yeh woh painting hai jo humne ⟦P⟧ mein banayi thi.</span>"; petals(26); }, 2600); if (!ST.puzzle){ ST.puzzle = Date.now(); persist(); } }
+      drawTray();
+    });
+  };
+  drawTray();
+  $$("[data-lb]").forEach(im => im.onclick = () => { const s = C.story.find(x => x.k === im.dataset.lb); lightbox(s.photos, +im.dataset.i); });
+  const pv = $("#playvid"); if (pv) pv.onclick = () => sheet('<h2 style="margin-right:40px">Woh video</h2><video src="' + esc(img("v1")) + '" poster="' + esc(img("v1p")) + '" playsinline controls autoplay style="width:100%;max-height:70vh;border-radius:18px;margin-top:12px;background:#000"></video>');
+  $$("[data-bk]").forEach(c => c.onchange = () => { bucket.done = bucket.done || {}; if (c.checked) bucket.done[c.dataset.bk] = Date.now(); else delete bucket.done[c.dataset.bk]; saveBucket(); });
+  $("#bkAdd").onclick = () => { const v = $("#bkNew").value.trim(); if (!v) return; bucket.extra = (bucket.extra || []).concat(v); saveBucket(); render(); };
+  $$("[data-redeem]").forEach(b => b.onclick = () => redeem(+b.dataset.redeem));
+}
+async function saveBucket(){ if (ro()) return; LS.set("fy_bucket", bucket); try { await api("save", { kind:"bucket", data: JSON.parse(JSON.stringify(bucket)) }); } catch(e){ toast("Couldn’t save, check your internet"); } }
+async function redeem(i){
+  const v = C.vouchers[i]; if (points() < v.c) return;
+  sheet('<div style="text-align:center"><div style="font-size:56px">' + v.e + '</div><h2 style="margin:6px 0">' + esc(v.t) + '</h2><p class="mut">' + v.c + ' brownie points lagenge. Redeem karein?</p><button class="btn" id="rOk">Haan, redeem karo</button></div>', (el, close) => {
+    el.querySelector("#rOk").onclick = async () => {
+      if (ro()){ toast("Preview mode: ⟦H⟧ ke points nahi kat-te"); close(); return; }
+      try { const res = await api("save", { kind:"redeem", v:i }); redeemed = res.redeemed || redeemed.concat({ v:i, t:Date.now() }); }
+      catch(e){ toast("Couldn’t redeem, check your internet"); close(); return; }
+      close(); petals(24, ["🍫","🤍","✨"]); toast("Redeemed! ⟦M⟧ ko yaad dilana 😄"); render();
+    };
+  });
+}
+
+/* ---------- DIARY ---------- */
+let progressMode = false, curMood = -1, curPhoto = null, curVoice = null, rec = null, recStream = null, recChunks = [], recT0 = 0, recTimer = null;
+function vDiary(){
+  const k = iso(today()); const cd = care[k] || {};
+  let h = header("Aapka din kaisa tha,<br>" + esc(nick()) + "?", "Only you and ⟦M⟧ can read this 🤍");
+  h += '<div class="card"><div class="moods">' + C.moods.map((m, i) => '<button class="mood' + (i === curMood ? " on" : "") + '" data-mood="' + i + '"><span>' + m.e + '</span>' + esc(m.t) + '</button>').join("") + '</div><div id="reply"></div>';
+  h += '<textarea id="dTxt" rows="4" placeholder="Aaj kya hua? Tell me everything…" style="margin-top:14px"></textarea>';
+  h += '<div id="dPhotoPrev"></div><div id="dVoicePrev"></div>';
+  h += '<div class="row" style="margin-top:12px;flex-wrap:wrap"><label class="btn soft" style="padding:10px 16px;font-size:14px">📷 Photo<input type="file" id="dPhoto" accept="image/*" hidden></label><button class="btn soft" id="dVoiceBtn" style="padding:10px 16px;font-size:14px">🎙️ Voice note</button><button class="btn" id="dSave" style="margin-left:auto">Save</button></div><div class="tiny" id="dMsg" style="margin-top:8px"></div></div>';
+  h += '<div class="card" id="voiceBox" style="margin-top:14px;text-align:center"><h3>Bolo na, I’m listening 🎙️</h3><p class="mut small" style="margin:4px 0 14px">Don’t feel like typing? Just talk to me. I’ll listen to every word when I’m back.</p><button class="mic" id="mic" aria-label="Record a voice note">🎙️</button><div class="tiny" id="recInfo" style="margin-top:10px">Tap to record</div><label class="tiny" style="display:block;margin-top:10px;text-decoration:underline;cursor:pointer">Or pick a file from Voice Memos<input type="file" id="audioFile" accept="audio/*" hidden></label></div>';
+  h += '<div class="sec"><h2>⟦H⟧’s time</h2></div><div class="card"><div class="tiny" style="margin-bottom:8px">What did you do for yourself today? Even one is enough 🌷</div><div class="care">' + C.care.map(c => '<button data-care="' + c.k + '" class="' + (cd[c.k] ? "on" : "") + '"><span>' + c.e + '</span>' + esc(c.t) + '</button>').join("") + '</div>';
+  h += '<div class="row" style="margin-top:14px"><button class="btn" id="pauseBtn" style="flex:1">🫖 10 min, just you</button><button class="btn soft" id="slipBtn" style="flex:1">💌 Permission slip</button></div></div>';
+  const prog = diary.filter(e => e.kind === "progress");
+  h += '<div class="card" style="margin-top:14px;background:linear-gradient(180deg,#fff,#FFF6F0)"><h3>Share your progress with me ✨</h3><p class="mut small" style="margin:4px 0 10px">Chhota ho ya bada, sab batao. I’m here, listening 🤍</p><textarea id="prTxt" rows="3" placeholder="Aaj maine apne dream ke liye…"></textarea><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="prSend">Send to ⟦M⟧</button><button class="btn soft" id="prVoice" style="padding:10px 16px;font-size:14px">🎙️ Bol ke batao</button><span class="tiny" id="prMsg"></span></div>' + (prog.length ? '<div style="margin-top:12px">' + prog.map(e => { const d = new Date(e.t); return '<div class="reply" style="background:#fff;border:1px solid var(--line);border-radius:16px"><div class="tiny">✨ ' + fmtY(d) + '</div>' + (e.text ? '<div style="white-space:pre-line">' + esc(e.text) + '</div>' : '') + (e.voice ? '<button class="btn soft" data-play="' + esc(e.voice.file) + '" style="margin-top:8px;padding:8px 13px;font-size:13.5px">▶ Voice · ' + fmtDur(e.voice.dur) + '</button><div data-aud="' + esc(e.voice.file) + '"></div>' : '') + '</div>'; }).join("") + '</div>' : '') + '</div>';
+  const notProg = diary.filter(e => e.kind !== "progress");
+  h += '<div class="sec"><h2>Aapki diary</h2><span class="tiny">' + notProg.length + '</span></div><div id="entries">' + entriesHtml(notProg) + '</div>';
+  return h;
+}
+function entriesHtml(list){
+  if (!list.length) return '<div class="card mut" style="text-align:center">Pehli entry yahan dikhegi.</div>';
+  return list.map(e => { const m = C.moods[e.mood]; const d = new Date(e.t); return '<div class="card entry"><div class="row" style="justify-content:space-between"><span class="tiny">' + fmtY(d) + ", " + p2(d.getHours()) + ":" + p2(d.getMinutes()) + '</span>' + (m ? '<span class="chip">' + m.e + " " + esc(m.t) + '</span>' : e.kind === "progress" ? '<span class="chip">✨ Progress</span>' : "") + '</div>' + (e.text ? '<p style="margin:8px 0 0;white-space:pre-line">' + esc(e.text) + '</p>' : "") + (e.photo ? '<img src="' + esc(photoSrc(e.photo)) + '" alt="Diary photo">' : "") + (e.voice ? '<button class="btn soft" data-play="' + esc(e.voice.file) + '" style="margin-top:10px;padding:9px 14px;font-size:14px">▶ Voice note · ' + fmtDur(e.voice.dur) + '</button><div data-aud="' + esc(e.voice.file) + '"></div>' : "") + '</div>'; }).join("");
+}
+function photoSrc(p){ if (!p) return ""; if (p.file) return fcache[p.file] || (PH + "#f:" + p.file); if (p.data && /^data:image\//.test(p.data)) return p.data; return ""; }
+function fmtDur(s){ s = Math.round(s || 0); return Math.floor(s / 60) + ":" + p2(s % 60); }
+function bDiary(){
+  $$("[data-mood]").forEach(b => b.onclick = () => {
+    curMood = +b.dataset.mood; $$("[data-mood]").forEach(x => x.classList.toggle("on", x === b));
+    const m = C.moods[curMood];
+    $("#reply").innerHTML = '<div class="reply rise">' + esc(m.r) + (m.letter ? ' <button class="chip" id="rAct" style="margin-top:8px">Letter kholo 💌</button>' : m.pause ? ' <button class="chip" id="rAct" style="margin-top:8px">10 min shuru karo</button>' : m.voice ? ' <button class="chip" id="rAct" style="margin-top:8px">Voice note 🎙️</button>' : "") + '<div class="tiny" style="margin-top:6px;text-align:right">— ⟦M⟧</div></div>';
+    const a = $("#rAct"); if (a) a.onclick = () => m.letter ? openLetter(m.letter) : m.pause ? pause() : $("#voiceBox").scrollIntoView({behavior:"smooth", block:"center"});
+  });
+  $("#dPhoto").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { curPhoto = await shrink(f, 1280, 0.8); $("#dPhotoPrev").innerHTML = '<img src="' + curPhoto.url + '" style="border-radius:14px;margin-top:10px;max-height:220px;width:100%;object-fit:cover" alt="">'; } catch(x){ $("#dMsg").textContent = "Yeh photo nahi khul rahi, doosri try karo."; } };
+  $("#dVoiceBtn").onclick = () => $("#voiceBox").scrollIntoView({behavior:"smooth", block:"center"});
+  $("#mic").onclick = toggleRec;
+  $("#audioFile").onchange = e => { const f = e.target.files[0]; if (!f) return; if (f.size > 12e6){ toast("File bahut badi hai (12 MB tak)"); return; } const a = new Audio(); a.preload = "metadata"; const u = URL.createObjectURL(f); a.onloadedmetadata = () => setVoice(f, a.duration || 0); a.onerror = () => setVoice(f, 0); a.src = u; };
+  $("#dSave").onclick = saveEntry;
+  $$("[data-care]").forEach(b => b.onclick = async () => {
+    const k = iso(today()); const c = Object.assign({}, care[k] || {}); if (c[b.dataset.care]) delete c[b.dataset.care]; else c[b.dataset.care] = 1; care[k] = c; b.classList.toggle("on");
+    if (b.classList.contains("on")) toast(["Proud of you 🤍","Yeh hui na baat!","Shabash, ⟦n⟧","Ek aur tick 🌷"][Math.floor(Math.random()*4)]);
+    if (ro()) return; LS.set("fy_care", care); try { await api("save", { kind:"care", date:k, data:c }); } catch(e){}
+  });
+  $("#pauseBtn").onclick = pause; $("#slipBtn").onclick = slip;
+  $("#prSend").onclick = async () => {
+    const t = $("#prTxt").value.trim(), m = $("#prMsg"); if (!t){ m.textContent = "Kuch toh likho, baby pie 😄"; return; }
+    if (ro()){ m.textContent = "Preview mode: not saved"; return; }
+    const e = { t:Date.now(), day:iso(today()), mood:-1, text:t, kind:"progress" };
+    try { const res = await api("diary.add", { entry:e }); diary = res.diary || diary; petals(16, ["✨","🤍"]); toast("Sent! So proud of you ✨"); render(); }
+    catch(x){ m.textContent = "Couldn’t send. Check your network and try again."; }
+  };
+  $("#prVoice").onclick = () => { progressMode = true; $("#recInfo").textContent = "✨ Progress voice note: tap the mic and tell me everything"; $("#voiceBox").scrollIntoView({behavior:"smooth", block:"center"}); };
+  bindPlay($("#app"));
+}
+function bindPlay(root){
+  root.querySelectorAll("[data-play]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.play, holder = root.querySelector('[data-aud="' + id + '"]'); b.disabled = true; b.textContent = "Khul raha hai…";
+    try { const u = await loadVoice(id); holder.innerHTML = '<audio controls src="' + u + '"></audio>'; const a = holder.querySelector("audio"); try { const p = a.play(); if (p) p.catch(() => {}); } catch(e){} b.remove(); }
+    catch(e){ b.disabled = false; b.textContent = "▶ Dobara try karo"; toast("Voice note abhi load nahi hua"); }
+  });
+}
+function setVoice(blob, dur){
+  curVoice = { blob, dur, mime: blob.type || "audio/mp4" };
+  $("#dVoicePrev").innerHTML = '<div class="reply" style="background:#fff;border:1px solid var(--line)"><div class="tiny">🎙️ Voice note · ' + fmtDur(dur) + ' <button class="chip" id="vDel" style="margin-left:6px;padding:3px 9px">Hatao</button></div><audio controls src="' + URL.createObjectURL(blob) + '"></audio></div>';
+  $("#vDel").onclick = () => { curVoice = null; $("#dVoicePrev").innerHTML = ""; };
+  $("#recInfo").textContent = "Ready! Upar Save dabao 👆"; $("#dVoicePrev").scrollIntoView({behavior:"smooth", block:"center"});
+}
+async function toggleRec(){
+  const mic = $("#mic");
+  if (rec && rec.state === "recording"){ rec.stop(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder){ $("#recInfo").textContent = "Yahan mic nahi chal raha. Voice Memos mein record karke neeche se file chuno."; return; }
+  try { recStream = await navigator.mediaDevices.getUserMedia({ audio:true }); }
+  catch(e){ $("#recInfo").textContent = "Mic ki permission nahi mili. Voice Memos mein record karke neeche se file chuno."; return; }
+  const mime = ["audio/mp4","audio/webm;codecs=opus","audio/webm","audio/ogg"].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch(e){ return false; } }) || "";
+  try { rec = new MediaRecorder(recStream, mime ? { mimeType:mime, audioBitsPerSecond:48000 } : { audioBitsPerSecond:48000 }); } catch(e){ rec = new MediaRecorder(recStream); }
+  recChunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+  rec.onstop = () => { clearInterval(recTimer); mic.classList.remove("rec"); mic.textContent = "🎙️"; recStream.getTracks().forEach(t => t.stop()); const b = new Blob(recChunks, { type: rec.mimeType || mime || "audio/mp4" }); setVoice(b, (Date.now() - recT0) / 1000); };
+  rec.start(1000); recT0 = Date.now(); mic.classList.add("rec"); mic.textContent = "■";
+  recTimer = setInterval(() => { const s = (Date.now() - recT0) / 1000; $("#recInfo").textContent = "Recording… " + fmtDur(s) + " · rokne ke liye tap karo"; if (s >= 300) rec.stop(); }, 250);
+}
+function shrink(file, max, q){
+  return new Promise((ok, no) => { const u = URL.createObjectURL(file); const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)); const c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); c.toBlob(b => b ? ok({ blob:b, url:URL.createObjectURL(b), canvas:c }) : no(), "image/jpeg", q); }; im.onerror = no; im.src = u; });
+}
+const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = no; r.readAsDataURL(blob); });
+const fcache = {};
+async function fileUrl(name){
+  if (fcache[name]) return fcache[name];
+  const res = await api("file", { name });
+  return (fcache[name] = URL.createObjectURL(dataToBlob(res.data)));
+}
+async function loadVoice(name){ return fileUrl(name); }
+async function saveEntry(){
+  const text = $("#dTxt").value.trim(), msg = $("#dMsg"), btn = $("#dSave");
+  if (curMood < 0 && !text && !curPhoto && !curVoice){ msg.textContent = "Pick a mood, write something, or send a voice note 🤍"; return; }
+  if (ro()){ msg.textContent = "Preview mode: not saved to ⟦H⟧’s diary."; return; }
+  if (curVoice && curVoice.blob.size > 12.5e6){ msg.textContent = "This voice note is too long. Keep it under about 20 minutes."; return; }
+  btn.disabled = true; msg.textContent = curVoice ? "Sending your voice note… keep the app open 🎙️" : "Saving…";
+  const payload = { entry: { day:iso(today()), mood:curMood, text, kind: progressMode ? "progress" : undefined } };
+  try {
+    if (curPhoto){ const s = await shrink(curPhoto.blob, 1280, 0.8); payload.photo = { b64: await b64(s.blob), mime:"image/jpeg" }; }
+    if (curVoice) payload.voice = { b64: await b64(curVoice.blob), mime: curVoice.mime, dur: curVoice.dur };
+    const res = await api("diary.add", payload);
+    diary = res.diary || diary;
+    progressMode = false; curMood = -1; curPhoto = null; curVoice = null; petals(14, ["🤍","🌸"]); toast("Saved. ⟦M⟧ will read it 🤍"); render();
+  } catch(x){ btn.disabled = false; msg.textContent = "Couldn’t save. Check your internet and try again. Nothing was lost, it’s still here."; }
+}
+function pause(){
+  let mins = 10, left = 0, iv = null;
+  const close = sheet('<div style="text-align:center"><div class="tiny">⟦H⟧’s time</div><h2 style="margin:2px 0 4px">Bas tum. Aur kuch nahi.</h2><p class="mut small" style="margin:0">Phone rakh do, saans lo. Ghar, kaam, sab wait karega.</p><div class="breathe" id="br">' + mins + ':00</div><div class="hand" id="brTxt" style="min-height:34px">Saans andar… saans bahar…</div><div class="row" style="justify-content:center;margin:10px 0"><button class="chip" data-m="2">2 min</button><button class="chip" data-m="5">5 min</button><button class="chip" data-m="10">10 min</button></div><button class="btn" id="brGo">Shuru karo</button></div>', (el, cl) => {
+    el.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { mins = +b.dataset.m; if (!iv) el.querySelector("#br").textContent = mins + ":00"; });
+    el.querySelector("#brGo").onclick = () => {
+      if (iv) return; left = mins * 60; el.querySelector("#brGo").textContent = "Chal raha hai…";
+      const words = ["Saans andar…","Roko…","Saans bahar…","Tum enough ho","Kandhe dheele","Main yahin hoon"]; let w = 0;
+      iv = setInterval(() => { left--; const b = el.querySelector("#br"); if (!b){ clearInterval(iv); return; } b.textContent = Math.floor(left / 60) + ":" + p2(left % 60); if (left % 4 === 0) el.querySelector("#brTxt").textContent = words[w++ % words.length];
+        if (left <= 0){ clearInterval(iv); b.textContent = "🤍"; el.querySelector("#brTxt").textContent = "Ho gaya. Tumne apne liye time nikala. Proud of you, " + nick() + "."; el.querySelector("#brGo").textContent = "Done"; el.querySelector("#brGo").onclick = cl; petals(14, ["🤍"]); } }, 1000);
+    };
+  });
+  const ob = new MutationObserver(() => { if (!document.querySelector("#br")){ clearInterval(iv); ob.disconnect(); } }); ob.observe(document.body, { childList:true });
+}
+function slip(){
+  let i = Math.floor(Math.random() * C.slips.length);
+  sheet('<div style="text-align:center"><div class="tiny">Permission slip</div><h2 style="margin:2px 0 14px">⟦M⟧ ki taraf se manzoor</h2><div class="slip" id="slip">' + esc(C.slips[i]) + '</div><button class="btn soft" id="slipN" style="margin-top:14px">Ek aur</button></div>', el => { el.querySelector("#slipN").onclick = () => { i = (i + 1 + Math.floor(Math.random() * (C.slips.length - 1))) % C.slips.length; const s = el.querySelector("#slip"); s.classList.remove("rise"); void s.offsetWidth; s.classList.add("rise"); s.textContent = C.slips[i]; }; });
+}
+
+/* ---------- SURPRISES ---------- */
+let cdTimer = null;
+function vGift(){
+  const t = today();
+  let h = header("Surprises", "Something for every special day 🎁");
+  h += '<div class="card" style="text-align:center;background:linear-gradient(180deg,#fff,#FFF2F5)"><div class="tiny">Till the ball, 28 May 2027</div><div class="count" id="cd"></div><div class="tiny" style="margin-top:10px">Then we dance 💃🕺</div></div>';
+  h += '<div class="sec"><h2>Our bouquet</h2><span class="tiny">One carnation every month</span></div><div class="card" style="padding:10px">' + bouquet() + '<p class="tiny" style="text-align:center;margin:0">Tap a carnation to open that month’s letter</p></div>';
+  h += '<div class="sec"><h2>Special days</h2></div>';
+  const bd = { d:C.birthday, e:"🎂", t:"Tumhara birthday", replay:true };
+  let locked = 0; const showAll = !!window.__allGifts;
+  [bd].concat(C.gifts).forEach(g => {
+    const gd = parseD(g.d), k = dd(gd, t), open = k <= 0;
+    if (!open && ++locked > 4 && !showAll) return;
+    h += '<button class="gift' + (k === 0 ? " today" : open ? "" : " lock") + '" data-g="' + esc(g.d) + '" data-k="' + k + '"><div class="gi">' + (open ? g.e : "🔒") + '</div><div style="flex:1"><b style="font-family:var(--serif);font-size:19px">' + esc(g.t) + '</b><div class="tiny">' + fmtY(gd) + ' · ' + (k === 0 ? "Aaj! Tap karke kholo" : open ? (g.replay ? "Dobara dekho" : (ST.gifts[g.d] ? "Khola hua" : "Khul gaya, tap karo")) : "Khulega " + k + " din mein") + '</div></div></button>';
+  });
+  if (locked > 4 && !showAll) h += '<button class="btn ghost" id="allG" style="width:100%;margin-top:12px">Aur ' + (locked - 4) + ' surprises aane wale hain 🤫</button>';
+  return h;
+}
+function bouquet(){
+  const t = today(); const pos = [[150,70],[95,96],[205,96],[120,140],[180,140]];
+  let s = '<svg class="bouquet" viewBox="0 0 300 300" role="img" aria-label="Carnation bouquet">';
+  s += '<g stroke="#8BAA90" stroke-width="3" fill="none" stroke-linecap="round">' + pos.map(([x, y]) => '<path d="M' + x + ' ' + (y + 14) + ' Q ' + ((x + 150) / 2) + ' ' + (y + 90) + ' 150 236"/>').join("") + '</g>';
+  s += '<g fill="#fff" opacity=".9">' + [[70,120],[232,124],[110,60],[196,58],[150,110],[82,160],[222,166],[150,40]].map(([x, y]) => '<g transform="translate(' + x + ' ' + y + ')"><circle r="3.4"/><circle cx="7" cy="3" r="3"/><circle cx="-6" cy="4" r="3"/><circle cx="2" cy="-7" r="2.6"/></g>').join("") + '</g>';
+  C.chapters.forEach((c, i) => { const [x, y] = pos[i]; const open = parseD(c.start) <= t;
+    s += '<g class="fl' + (open ? "" : " closed") + '" data-fl="' + c.n + '" transform="translate(' + x + ' ' + y + ')" tabindex="0" role="button" aria-label="Chapter ' + c.n + '">';
+    if (open) s += [0,1,2,3,4,5,6,7].map(j => '<ellipse rx="10" ry="16" transform="rotate(' + (j * 45) + ') translate(0 -9)" fill="' + (j % 2 ? "#F2A5B8" : "#E57D98") + '"/>').join("") + '<circle r="9" fill="#F7BFCD"/><circle r="4" fill="#E06C8A"/>';
+    else s += '<ellipse rx="7" ry="12" fill="#9FBFA4"/><path d="M0 -12 L-3 -4 M0 -12 L3 -4" stroke="#E7A3B4" stroke-width="2"/>';
+    s += '</g>'; });
+  s += '<path d="M112 222 L150 290 L188 222 Q150 236 112 222Z" fill="#FBD6E0" stroke="#F2B7C7" stroke-width="2"/><path d="M128 246 Q150 256 172 246" stroke="#fff" stroke-width="3" fill="none"/></svg>';
+  return s;
+}
+function openGift(d, btn){
+  if (d === C.birthday){ reveal(); return; }
+  const g = C.gifts.find(x => x.d === d); if (!g) return;
+  if (parseD(d) > today()){ if (btn){ btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } const k = dd(parseD(d), today()); toast("Abhi nahi! " + k + " din aur 🤭"); return; }
+  sheet('<div class="tiny">' + fmtY(parseD(d)) + '</div><h2 style="margin:2px 40px 14px 0">' + g.e + " " + esc(g.t) + '</h2>' + (img(g.photo) ? '<img src="' + esc(img(g.photo)) + '" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin-bottom:14px">' : "") + '<div class="letter"><p class="hand" style="margin:0">' + esc(g.b) + '</p><p class="sig">— ⟦M⟧</p></div>' + (g.holi ? '<p class="tiny" style="text-align:center;margin-top:12px">Screen pe kahin bhi tap karo 🎨</p>' : ""), el => {
+    if (g.holi){ const cols = ["rgba(236,72,153,.55)","rgba(250,204,21,.55)","rgba(34,197,94,.5)","rgba(59,130,246,.5)","rgba(168,85,247,.5)","rgba(249,115,22,.5)"]; const ov = el.parentElement; const splash = (x, y) => { const s = document.createElement("div"); s.className = "splat"; const r = 60 + Math.random() * 90; s.style.cssText += "left:" + x + "px;top:" + y + "px;width:" + r + "px;height:" + r + "px;background:radial-gradient(circle," + cols[Math.floor(Math.random() * cols.length)] + " 0 55%,transparent 70%)"; document.body.appendChild(s); setTimeout(() => s.remove(), 4000); }; el.addEventListener("click", e => splash(e.clientX, e.clientY)); for (let i = 0; i < 6; i++) setTimeout(() => splash(Math.random() * innerWidth, Math.random() * innerHeight * .7), i * 160); }
+  });
+  if (g.finale) petals(60); else if (!g.holi) petals(20);
+  if (g.d === "2027-02-23" && !ST.gifts[g.d]) ST.bonus = (ST.bonus || 0) + 10;
+  if (!ST.gifts[g.d]){ ST.gifts[g.d] = Date.now(); persist(); }
+}
+function bGift(){
+  const tick = () => { const el = $("#cd"); if (!el){ clearInterval(cdTimer); return; } const ms = Math.max(0, END - nowFull()); const d = Math.floor(ms / DAY), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60; el.innerHTML = [[d,"din"],[h,"ghante"],[m,"min"],[s,"sec"]].map(([n, l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join(""); };
+  clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 1000);
+  $$("[data-g]").forEach(b => b.onclick = () => { openGift(b.dataset.g, b); if (+b.dataset.k <= 0) setTimeout(() => { const t = b.querySelector(".tiny"); if (t && b.dataset.g !== C.birthday) t.textContent = fmtY(parseD(b.dataset.g)) + " · Khola hua"; }, 200); });
+  const ag = $("#allG"); if (ag) ag.onclick = () => { window.__allGifts = true; softRender(); };
+  $$("[data-fl]").forEach(f => { f.addEventListener("click", () => openChapter(+f.dataset.fl)); f.addEventListener("keydown", e => { if (e.key === "Enter") openChapter(+f.dataset.fl); }); });
+}
+
+/* ---------- SAMBHAV'S CORNER ---------- */
+function corner(){
+  sheet('<h2 style="margin-right:40px">⟦M⟧’s corner</h2><p class="mut small" style="margin:4px 0 12px">Sirf tumhe dikhta hai. ⟦H⟧ ko nahi.</p><div class="row" style="flex-wrap:wrap;gap:8px" id="cTabs"><button class="chip" data-ct="inbox">Her diary</button><button class="chip" data-ct="notes">Edit notes</button><button class="chip" data-ct="prev">Preview a date</button><button class="chip" data-ct="act">Activity</button><button class="chip" data-ct="tests">Test setup</button></div><div id="cBody" style="margin-top:14px"></div>', (el, cl) => {
+    const body = el.querySelector("#cBody");
+    const show = ct => { el.querySelectorAll("[data-ct]").forEach(b => b.style.background = b.dataset.ct === ct ? "var(--blush2)" : ""); ({ inbox, notes, prev, act, tests })[ct](body, cl); };
+    el.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => show(b.dataset.ct));
+    show("inbox");
+  });
+}
+function inbox(body){
+  api("diary.list", {}).then(r => { if (r.diary){ diary = r.diary; const ib = body.querySelector("#ib"); if (ib){ ib.innerHTML = entriesHtml(diary); bindPlay(body); } } }).catch(() => {});
+  const st = "Her entries are saved in your Google Drive, in the TwoHalves/diary folder. Voice notes are normal audio files there too.";
+  const dr = false && dream && (dream.name || dream.why || dream.next) ? '<div class="card" style="margin-bottom:12px"><b>Her dream ✨</b>' + (dream.name ? '<div>Name: ' + esc(dream.name) + '</div>' : "") + (dream.why ? '<p class="small" style="white-space:pre-line;margin:6px 0">' + esc(dream.why) + '</p>' : "") + (dream.next ? '<p class="small mut" style="white-space:pre-line;margin:0">' + esc(dream.next) + '</p>' : "") + '</div>' : "";
+  body.innerHTML = '<div class="tiny" style="margin-bottom:10px">' + st + '</div>' + dr + '<div id="ib">' + entriesHtml(diary) + '</div>';
+  bindPlay(body);
+}
+function notes(body){
+  const keys = Object.keys(NOTES).sort();
+  const t = iso(today()); let sel = keys.includes(t) ? t : keys[0];
+  const draw = () => {
+    const n = noteFor(sel), d = parseD(sel);
+    body.innerHTML = '<div class="row"><select id="nSel" style="flex:1;font:inherit;padding:10px;border-radius:12px;border:1.5px solid var(--line);background:#fff">' + keys.map(k => '<option value="' + k + '"' + (k === sel ? " selected" : "") + '>Day ' + (dd(parseD(k), START) + 1) + ' · ' + fmt(parseD(k)) + (overrides[k] ? " ✎" : "") + '</option>').join("") + '</select></div><textarea id="nTxt" rows="7" style="margin-top:10px;font-family:var(--hand);font-size:18px">' + esc(n.t) + '</textarea><div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn" id="nSave">Save note</button>' + (overrides[sel] ? '<button class="btn ghost" id="nReset">Back to draft</button>' : "") + '<button class="btn soft" id="nPrev">Preview this day</button></div><div class="tiny" id="nMsg" style="margin-top:8px">' + (overrides[sel] ? "You’ve edited this one." : "This is the draft I wrote. Make it yours.") + "" + '</div>';
+    body.querySelector("#nSel").onchange = e => { sel = e.target.value; draw(); };
+    body.querySelector("#nSave").onclick = async () => { const v = body.querySelector("#nTxt").value.trim(); if (!v) { body.querySelector("#nMsg").textContent = "The note can’t be empty."; return; } try { const res = await api("save", { kind:"override", date:sel, text:v }); overrides = res.overrides || overrides; body.querySelector("#nMsg").textContent = "Saved. ⟦H⟧ will see this on " + fmt(d) + "."; } catch(e){ body.querySelector("#nMsg").textContent = "Couldn’t save: " + (e.code || "error"); } };
+    const r = body.querySelector("#nReset"); if (r) r.onclick = async () => { try { const res = await api("save", { kind:"override", date:sel, text:"" }); overrides = res.overrides || {}; draw(); } catch(e){} };
+    body.querySelector("#nPrev").onclick = () => { SS.set("simDate", sel); $$(".ov").forEach(o => o.remove()); go("aaj"); };
+  };
+  draw();
+}
+function prev(body, close){
+  body.innerHTML = '<p class="small mut" style="margin-top:0">See the app exactly as ⟦H⟧ will on any day. Only on this device, only for you.</p><input type="date" id="pDate" min="2026-12-19" max="2027-06-05" value="' + iso(today()) + '"><div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">' + [["2026-12-20","Before birthday"],["2026-12-27","Birthday"],["2027-02-14","Valentine’s"],["2027-03-23","Holi"],["2027-05-28","Ball"]].map(([d, l]) => '<button class="chip" data-pd="' + d + '">' + l + '</button>').join("") + '</div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="pGo">Preview</button><button class="btn soft" id="pAs">Preview as ⟦H⟧</button><button class="btn ghost" id="pEnd">Back to today</button></div><p class="tiny" style="margin-top:8px">“Preview as ⟦H⟧” shows the sealed gift and the birthday reveal the way she’ll see them. Reload the page to come back as yourself.</p>';
+  body.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => body.querySelector("#pDate").value = b.dataset.pd);
+  body.querySelector("#pGo").onclick = () => { const v = body.querySelector("#pDate").value; if (v){ SS.set("simDate", v); close(); go("aaj"); } };
+  body.querySelector("#pAs").onclick = () => { const v = body.querySelector("#pDate").value; if (v) SS.set("simDate", v); close(); role.owner = false; role.previewAs = true; ST = Object.assign(blank(), { opened:{} }); render(); };
+  body.querySelector("#pEnd").onclick = () => { SS.set("simDate", null); close(); go("aaj"); };
+}
+function tests(body){
+  const ok = t => '<span style="color:#4E6E54;font-weight:700">✓ ' + t + '</span>', bad = t => '<span style="color:#B33;font-weight:700">✗ ' + t + '</span>';
+  body.innerHTML = '<p class="small mut" style="margin-top:0">Run this on her iPhone (signed in as you) and on yours. All four should turn green.</p>' +
+    '<div class="card" style="margin-bottom:10px"><b>1. Sign-in</b><div class="small" id="t1">' + ok("Signed in as " + esc(me) + " (owner)") + '</div></div>' +
+    '<div class="card" style="margin-bottom:10px"><b>2. Content from Drive</b><div class="small" id="t2">' + (Object.keys(NOTES).length === 155 && C.openWhen.length ? ok(Object.keys(NOTES).length + " daily notes, " + C.openWhen.length + " letters, " + C.gifts.length + " surprises") : bad("Content looks incomplete. Re-upload the content folder.")) + '</div></div>' +
+    '<div class="card" style="margin-bottom:10px"><b>3. Photos from Drive</b><div class="small" id="t3">Loading a photo…</div><img id="t3i" src="' + img("p40") + '" alt="" style="width:90px;height:110px;object-fit:cover;border-radius:10px;margin-top:8px"></div>' +
+    '<div class="card"><b>4. Microphone + saving to Drive</b><p class="small mut" style="margin:4px 0 8px">Records 3 seconds, saves it to TwoHalves/test in your Drive, then plays it back from Drive.</p><button class="btn" id="tRec">🎙️ Record 3-second test</button><label class="tiny" style="display:block;margin-top:8px;text-decoration:underline;cursor:pointer">Or test with a Voice Memos file<input type="file" id="tFile" accept="audio/*" hidden></label><div class="small" id="t4" style="margin-top:8px"></div></div>';
+  const t3 = setInterval(() => { const i = body.querySelector("#t3i"); if (!i){ clearInterval(t3); return; } if (i.src.indexOf("R0lGOD") < 0 && i.complete && i.naturalWidth > 1){ body.querySelector("#t3").innerHTML = ok("Photos load"); clearInterval(t3); } }, 400);
+  setTimeout(() => { const t = body.querySelector("#t3"); if (t && t.textContent.indexOf("✓") < 0){ t.innerHTML = bad("Photos didn’t load. Check the media folder has 74 files."); clearInterval(t3); } }, 20000);
+  const out = body.querySelector("#t4");
+  const send = async (blob, how) => {
+    out.textContent = "Saving to Drive…";
+    try { const res = await api("test", { b64: await b64(blob), mime: blob.type || "audio/mp4" }); const u = URL.createObjectURL(dataToBlob(res.data)); out.innerHTML = ok(how + " works. Saved as " + esc(res.name) + " and played back from Drive") + '<audio controls src="' + u + '"></audio>'; try { out.querySelector("audio").play(); } catch(e){} }
+    catch(e){ out.innerHTML = bad("Saving failed (" + esc(e.message) + "). Check the script deployment."); }
+  };
+  body.querySelector("#tRec").onclick = async () => {
+    if (!navigator.mediaDevices || !window.MediaRecorder){ out.innerHTML = bad("This browser can’t record here. Try the Voice Memos file option."); return; }
+    let st; try { st = await navigator.mediaDevices.getUserMedia({ audio:true }); } catch(e){ out.innerHTML = bad("Microphone permission was refused. In Settings › Safari › Microphone, allow it, then try again."); return; }
+    const mime = ["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(m => { try { return MediaRecorder.isTypeSupported(m); } catch(e){ return false; } }) || "";
+    const r = mime ? new MediaRecorder(st, { mimeType:mime }) : new MediaRecorder(st); const parts = [];
+    r.ondataavailable = e => e.data.size && parts.push(e.data);
+    r.onstop = () => { st.getTracks().forEach(t => t.stop()); send(new Blob(parts, { type: r.mimeType || mime || "audio/mp4" }), "Microphone"); };
+    r.start(); out.textContent = "Recording… say something 🎙️"; setTimeout(() => r.stop(), 3000);
+  };
+  body.querySelector("#tFile").onchange = e => { const f = e.target.files[0]; if (f) send(f, "Voice Memos upload"); };
+}
+function act(body){
+  const op = Object.keys(ST.opened).sort(); const cd = Object.keys(care).sort().reverse().slice(0, 14);
+  body.innerHTML = '<div class="card" style="margin-bottom:12px"><b>Daily notes she opened: ' + op.length + '</b><div class="tiny" style="margin-top:4px">' + (op.length ? op.slice(-12).map(k => fmt(parseD(k))).join(", ") : "None yet") + '</div><div class="small" style="margin-top:8px">Birthday reveal: ' + (ST.reveal ? "seen " + fmtY(new Date(ST.reveal)) : "not yet") + ' · Puzzle: ' + (ST.puzzle ? "solved" : "not yet") + ' · Brownie points: ' + points() + '</div></div>' +
+    '<div class="card" style="margin-bottom:12px"><b>Letters opened</b><div class="small" style="margin-top:4px">' + (Object.keys(ST.letters).length ? Object.entries(ST.letters).map(([k, v]) => { const l = C.openWhen.find(x => x.id === k); return esc(l ? l.t : k) + " ×" + v; }).join("<br>") : "None yet") + '</div></div>' +
+    '<div class="card" style="margin-bottom:12px"><b>Self-care log</b><div class="small" style="margin-top:4px">' + (cd.length ? cd.map(k => fmt(parseD(k)) + ": " + Object.keys(care[k]).map(x => (C.care.find(c => c.k === x) || {}).e || x).join(" ")).join("<br>") : "Nothing yet") + '</div></div>' +
+    '<div class="card"><b>Vouchers redeemed</b><div class="small" style="margin-top:4px">' + (redeemed.length ? redeemed.map(r => esc((C.vouchers[r.v] || {}).t) + " · " + fmtY(new Date(r.t))).join("<br>") : "None yet") + '</div><b style="display:block;margin-top:10px">Her bucket list adds</b><div class="small">' + ((bucket.extra || []).length ? bucket.extra.map(esc).join("<br>") : "None yet") + '</div></div>';
+}
+
+/* ---------- Google Drive backend ---------- */
+function dataToBlob(d){ const [h, b] = String(d).split(","); const mime = (h.match(/data:([^;]+)/) || [])[1] || "application/octet-stream"; const bin = atob(b || ""); const a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i); return new Blob([a], { type:mime }); }
+async function api(action, payload){
+  const body = Object.assign({ action, session }, payload || {});
+  let res;
+  if (window.__FP_MOCK) res = await window.__FP_MOCK(body);
+  else {
+    const r = await fetch(CFG.SCRIPT_URL, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body: JSON.stringify(body), redirect:"follow" });
+    if (!r.ok) throw new Error("http_" + r.status);
+    res = await r.json();
+  }
+  if (!res || !res.ok){
+    const err = new Error((res && res.error) || "failed");
+    if (res && res.error === "signed_out" && action !== "login"){ signOut(true); }
+    throw err;
+  }
+  return res;
+}
+
+/* media: placeholders in the page are swapped for real files from Drive */
+let mQueue = new Set(), mBusy = false, mTimer = null; const mTries = {};
+const mCacheName = "fp-media-v1";
+async function mFromCache(id){ try { const c = await caches.open(mCacheName); const r = await c.match("/fp-media/" + id); if (r){ return URL.createObjectURL(await r.blob()); } } catch(e){} return null; }
+async function mToCache(id, blob){ try { const c = await caches.open(mCacheName); await c.put("/fp-media/" + id, new Response(blob)); } catch(e){} }
+function scanMedia(){
+  document.querySelectorAll('[src*="R0lGODlhAQAB"],[poster*="R0lGODlhAQAB"],[style*="R0lGODlhAQAB"]').forEach(el => {
+    const str = (el.getAttribute("src") || "") + " " + (el.getAttribute("poster") || "") + " " + (el.getAttribute("style") || "");
+    const re = /R0lGODlhAQABAIAAAAAAAP\/\/\/yH5BAEAAAAALAAAAAABAAEAAAIBRAA7#([A-Za-z0-9_:.\-]+)/g; let m;
+    while ((m = re.exec(str))) mQueue.add(m[1]);
+  });
+  if (mQueue.size) pumpMedia();
+}
+function applyMedia(id, url){
+  if (id.startsWith("f:")) fcache[id.slice(2)] = url; else MCACHE[id] = url;
+  const ph = PH + "#" + id;
+  document.querySelectorAll('[src="' + ph + '"]').forEach(el => el.setAttribute("src", url));
+  document.querySelectorAll('[poster="' + ph + '"]').forEach(el => el.setAttribute("poster", url));
+  document.querySelectorAll('[style*="#' + CSS.escape(id) + ')"]').forEach(el => el.setAttribute("style", el.getAttribute("style").split(ph).join(url)));
+}
+async function pumpMedia(){
+  if (mBusy || !online) return; mBusy = true;
+  try {
+    while (mQueue.size){
+      const ids = [...mQueue]; mQueue.clear();
+      const need = [];
+      for (const id of ids){
+        if (id.startsWith("f:")){ try { applyMedia(id, await fileUrl(id.slice(2))); } catch(e){} continue; }
+        if (MCACHE[id]){ applyMedia(id, MCACHE[id]); continue; }
+        const c = await mFromCache(id); if (c){ applyMedia(id, c); continue; }
+        need.push(id);
+      }
+      const groups = []; const rest = need.filter(x => x !== "v1");
+      for (let i = 0; i < rest.length; i += 6) groups.push(rest.slice(i, i + 6));
+      if (need.includes("v1")) groups.push(["v1"]);
+      for (const batch of groups){
+        const files = batch.map(x => x === "v1" ? "v1.mp4" : x + ".jpg");
+        try {
+          const res = await api("media", { names: files });
+          batch.forEach((x, k) => { const d = res.files[files[k]]; if (!d) return; const blob = dataToBlob(d); mToCache(x, blob); applyMedia(x, URL.createObjectURL(blob)); });
+        } catch(e){ batch.forEach(x => { mTries[x] = (mTries[x] || 0) + 1; if (mTries[x] < 4) mQueue.add(x); }); await new Promise(r => setTimeout(r, 3000)); }
+      }
+    }
+  } finally { mBusy = false; }
+}
+const TOKV = k => (C && C.names) ? ({ H:C.names.her, M:C.names.me, N:C.names.nick, n:C.names.nick1, P:C.names.place })[k] || "" : "";
+const detokStr = v => v.replace(/⟦([HMNnP])⟧/g, (m, k) => TOKV(k));
+function detokNode(n){
+  if (n.nodeType === 3){ if (n.nodeValue.indexOf("⟦") >= 0) n.nodeValue = detokStr(n.nodeValue); return; }
+  if (n.nodeType !== 1) return;
+  const fixAttrs = el => ["placeholder","aria-label","alt","title"].forEach(a => { const v = el.getAttribute(a); if (v && v.indexOf("⟦") >= 0) el.setAttribute(a, detokStr(v)); });
+  fixAttrs(n); n.querySelectorAll("[placeholder],[aria-label],[alt],[title]").forEach(fixAttrs);
+  const w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT); let t;
+  while ((t = w.nextNode())) if (t.nodeValue.indexOf("⟦") >= 0) t.nodeValue = detokStr(t.nodeValue);
+}
+new MutationObserver(muts => {
+  if (C) muts.forEach(m => { if (m.type === "characterData") detokNode(m.target); else m.addedNodes.forEach(detokNode); });
+  clearTimeout(mTimer); mTimer = setTimeout(scanMedia, 30);
+}).observe(document.documentElement, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["src","poster","style"] });
+
+/* sign-in */
+function loginScreen(msg){
+  $("#tabs").hidden = true;
+  $("#app").innerHTML = '<div class="full"><div class="tiny">A private app</div><h1 style="margin:6px 0 4px">Two Halves</h1><p class="mut" style="margin:0 0 22px">Sign in with your Google account to continue.</p><div id="gbtn" style="min-height:48px"></div><p class="tiny" id="lmsg" style="margin-top:16px;min-height:18px;color:#B33">' + esc(msg || "") + '</p></div>';
+  const tryInit = (n) => {
+    if (window.google && google.accounts && google.accounts.id){
+      google.accounts.id.initialize({ client_id: CFG.CLIENT_ID, callback: r => doLogin(r.credential), ux_mode:"popup", auto_select:false, itp_support:true });
+      google.accounts.id.renderButton($("#gbtn"), { theme:"outline", size:"large", shape:"pill", text:"signin_with", width: 260 });
+    } else if (n < 60) setTimeout(() => tryInit(n + 1), 150);
+    else $("#lmsg").textContent = "Google sign-in didn’t load. Check your internet and reload.";
+  };
+  if (window.__FP_MOCK){ $("#gbtn").innerHTML = '<button class="btn" id="mockLogin">Sign in (test)</button>'; $("#mockLogin").onclick = () => doLogin("mock"); }
+  else tryInit(0);
+}
+async function doLogin(cred){
+  const m = $("#lmsg"); if (m){ m.style.color = "var(--ink2)"; m.textContent = "Opening…"; }
+  try {
+    const res = await api("login", { idToken: cred });
+    session = res.session; try { localStorage.setItem("fp_session", session); } catch(e){}
+    await loadAll();
+  } catch(e){
+    const why = { not_allowed:"This Google account doesn’t have access.", wrong_app:"Sign-in setup mismatch: check the Client ID.", bad_token:"Sign-in didn’t go through. Try again." }[e.message] || "Couldn’t sign in. Check your internet and try again.";
+    loginScreen(why);
+  }
+}
+function signOut(expired){ session = null; online = false; try { localStorage.removeItem("fp_session"); } catch(e){} loginScreen(expired ? "Please sign in again 🤍" : ""); }
+
+async function loadAll(){
+  $("#tabs").hidden = true;
+  if (!$("#gate") && !$("#reveal")) $("#app").innerHTML = '<div style="padding-top:42vh;text-align:center" class="hand mut">Khul raha hai…</div>';
+  const res = await api("bootstrap", {});
+  online = true; me = res.email;
+  setContent(res.content, res.notes);
+  role.owner = !!res.owner; role.signedIn = true; role.known = true;
+  overrides = res.overrides || {};
+  care = res.care || {}; bucket = res.bucket || { done:{}, extra:[] }; redeemed = res.redeemed || []; diary = res.diary || [];
+  if (role.owner) ST = Object.assign(blank(), res.state || {});
+  else { ST = mergeState(res.state); LS.set("fy_state", ST); if (JSON.stringify(ST) !== JSON.stringify(res.state ? Object.assign(blank(), res.state) : null) && (res.state || Object.keys(ST.opened).length || ST.reveal)) { dirty = true; flush(); } }
+  stateReady = true;
+  render();
+}
+async function boot(){
+  breath();
+  if (!session){ loginScreen(); return; }
+  try { await loadAll(); }
+  catch(e){ if (e.message !== "signed_out") { $("#app").innerHTML = '<div class="full"><h2>Can’t connect right now</h2><p class="mut">Check your internet, then tap below.</p><button class="btn" id="retry">Try again</button></div>'; $("#retry").onclick = boot; } }
+}
+let srT = null;
+function softRender(){
+  clearTimeout(srT); srT = setTimeout(() => {
+    if (!C || $(".ov") || $("#reveal") || $(".lb")) return;
+    const a = document.activeElement; if (a && (a.tagName === "TEXTAREA" || a.tagName === "INPUT")) return;
+    if (rec && rec.state === "recording") return;
+    if (curVoice || curPhoto) return;
+    const y = window.scrollY; render(); window.scrollTo(0, y);
+  }, 250);
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden && C) softRender(); });
+boot();
+})();
+</script>
+</body>
+</html>
