@@ -244,7 +244,7 @@ const SS = { get(k){ try { return sessionStorage.getItem(k); } catch(e){ return 
 
 /* ---------- time ---------- */
 let START, END, BDAY, TOTAL;
-function setContent(c, n){ C = c; NOTES = n; START = parseD(C.start); END = parseD(C.end); BDAY = parseD(C.birthday); TOTAL = dd(END, START) + 1; }
+function setContent(c, n){ C = c; NOTES = n; START = parseD(C.start); END = parseD(C.end); BDAY = parseD(C.unlock || C.birthday); TOTAL = dd(END, START) + 1; }
 function today(){ const s = SS.get("simDate"); if (s) return parseD(s); const n = new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
 function nowFull(){ const s = SS.get("simDate"); const n = new Date(); if (!s) return n; const d = parseD(s); d.setHours(n.getHours(), n.getMinutes(), n.getSeconds()); return d; }
 function dayNo(){ return dd(today(), START) + 1; }
@@ -357,10 +357,10 @@ function gateNeeded(){
 }
 function showGate(){
   $("#tabs").hidden = true;
-  $("#app").innerHTML = '<div class="full" id="gate"><div class="tiny">⟦M⟧ ki taraf se</div><h1 style="margin-top:6px">For ⟦H⟧</h1><div class="giftbox" id="gbox"><div class="bx"></div><div class="lid"></div><div class="rib"></div><div class="bow">🎀</div></div><p class="hand" style="font-size:21px;margin:0 0 12px">Open me on 27 December,<br>aapke birthday pe 🤍</p><div class="count" id="gcount"></div><p class="tiny" id="gmsg" style="margin-top:16px;min-height:20px"></p></div>';
+  $("#app").innerHTML = '<div class="full" id="gate"><div class="tiny">⟦M⟧ ki taraf se</div><h1 style="margin-top:6px">For ⟦H⟧</h1><div class="giftbox" id="gbox"><div class="bx"></div><div class="lid"></div><div class="rib"></div><div class="bow">🎀</div></div><p class="hand" style="font-size:21px;margin:0 0 12px">Open me on ' + BDAY.getDate() + ' ' + ["January","February","March","April","May","June","July","August","September","October","November","December"][BDAY.getMonth()] + ',<br>' + (C.unlock && C.unlock !== C.birthday ? 'your early birthday present 🤍' : 'aapke birthday pe 🤍') + '</p><div class="count" id="gcount"></div><p class="tiny" id="gmsg" style="margin-top:16px;min-height:20px"></p></div>';
   const tick = () => { const ms = BDAY - nowFull(); if (ms <= 0){ clearInterval(gateTimer); render(); return; } const d = Math.floor(ms/DAY), h = Math.floor(ms/36e5)%24, m = Math.floor(ms/6e4)%60, s = Math.floor(ms/1e3)%60; const c = $("#gcount"); if (c) c.innerHTML = [[d,"din"],[h,"ghante"],[m,"min"],[s,"sec"]].map(([n,l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join(""); };
   clearInterval(gateTimer); tick(); gateTimer = setInterval(tick, 1000);
-  const lines = ["Not yet, ⟦n⟧ 😄","So impatient! Thoda sabar 🤭","Still sealed, baby pie 🔒","On your birthday, promise 🎂"]; let i = 0;
+  const lines = ["Not yet, ⟦n⟧ 😄","So impatient! Thoda sabar 🤭","Still sealed, baby pie 🔒","Very soon, promise 🎂"]; let i = 0;
   $("#gbox").onclick = () => { const g = $("#gbox"); g.classList.remove("shake"); void g.offsetWidth; g.classList.add("shake"); $("#gmsg").textContent = lines[i++ % lines.length]; };
 }
 function reveal(){
@@ -370,7 +370,7 @@ function reveal(){
   let alive = true;
   function finish(){ if (!alive) return; alive = false; wrap.remove(); skip.remove(); if (!ST.reveal){ ST.reveal = Date.now(); persist(); } render(); }
   // step 1: sealed envelope, press & hold
-  wrap.innerHTML = '<div class="tiny">27 December</div><h1 style="margin:4px 0 2px">Happy birthday,<br>⟦N⟧</h1><div class="envbig" id="eb"><button class="wax" id="wax" aria-label="Hold to break the seal">P<svg viewBox="0 0 94 94"><circle cx="47" cy="47" r="44"/></svg></button><div class="name">For ⟦H⟧, on her 24th</div></div><p class="mut" id="hint">Press and hold the seal 🤍</p>';
+  wrap.innerHTML = '<div class="tiny">' + (today() < parseD(C.birthday) ? 'An early birthday present 🎁' : '27 December') + '</div><h1 style="margin:4px 0 2px">Happy birthday,<br>⟦N⟧</h1><div class="envbig" id="eb"><button class="wax" id="wax" aria-label="Hold to break the seal">P<svg viewBox="0 0 94 94"><circle cx="47" cy="47" r="44"/></svg></button><div class="name">For ⟦H⟧, on her 24th</div></div><p class="mut" id="hint">Press and hold the seal 🤍</p>';
   const wax = $("#wax"), ring = wax.querySelector("circle"); let t0 = 0, raf = 0, done = false;
   const step = () => { const p = Math.min(1, (performance.now() - t0) / 1300); ring.style.strokeDashoffset = 276 * (1 - p); if (p >= 1){ done = true; openEnv(); } else raf = requestAnimationFrame(step); };
   const down = e => { e.preventDefault(); if (done) return; t0 = performance.now(); raf = requestAnimationFrame(step); };
@@ -697,7 +697,7 @@ function vGift(){
   h += '<div class="card" style="text-align:center;background:linear-gradient(180deg,#fff,#FFF2F5)"><div class="tiny">Till the ball, 28 May 2027</div><div class="count" id="cd"></div><div class="tiny" style="margin-top:10px">Then we dance 💃🕺</div></div>';
   h += '<div class="sec"><h2>Our bouquet</h2><span class="tiny">One carnation every month</span></div><div class="card" style="padding:10px">' + bouquet() + '<p class="tiny" style="text-align:center;margin:0">Tap a carnation to open that month’s letter</p></div>';
   h += '<div class="sec"><h2>Special days</h2></div>';
-  const bd = { d:C.birthday, e:"🎂", t:"Tumhara birthday", replay:true };
+  const bd = { d:C.unlock || C.birthday, e:"🎂", t:"Your birthday present", replay:true };
   let locked = 0; const showAll = !!window.__allGifts;
   [bd].concat(C.gifts).forEach(g => {
     const gd = parseD(g.d), k = dd(gd, t), open = k <= 0;
@@ -722,7 +722,7 @@ function bouquet(){
   return s;
 }
 function openGift(d, btn){
-  if (d === C.birthday){ reveal(); return; }
+  if (d === C.birthday || d === C.unlock){ reveal(); return; }
   const g = C.gifts.find(x => x.d === d); if (!g) return;
   if (parseD(d) > today()){ if (btn){ btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake"); } const k = dd(parseD(d), today()); toast("Abhi nahi! " + k + " din aur 🤭"); return; }
   sheet('<div class="tiny">' + fmtY(parseD(d)) + '</div><h2 style="margin:2px 40px 14px 0">' + g.e + " " + esc(g.t) + '</h2>' + (img(g.photo) ? '<img src="' + esc(img(g.photo)) + '" alt="" style="width:100%;max-height:300px;object-fit:cover;border-radius:18px;margin-bottom:14px">' : "") + '<div class="letter"><p class="hand" style="margin:0">' + esc(g.b) + '</p><p class="sig">— ⟦M⟧</p></div>' + (g.holi ? '<p class="tiny" style="text-align:center;margin-top:12px">Screen pe kahin bhi tap karo 🎨</p>' : ""), el => {
@@ -735,7 +735,7 @@ function openGift(d, btn){
 function bGift(){
   const tick = () => { const el = $("#cd"); if (!el){ clearInterval(cdTimer); return; } const ms = Math.max(0, END - nowFull()); const d = Math.floor(ms / DAY), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60; el.innerHTML = [[d,"din"],[h,"ghante"],[m,"min"],[s,"sec"]].map(([n, l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join(""); };
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 1000);
-  $$("[data-g]").forEach(b => b.onclick = () => { openGift(b.dataset.g, b); if (+b.dataset.k <= 0) setTimeout(() => { const t = b.querySelector(".tiny"); if (t && b.dataset.g !== C.birthday) t.textContent = fmtY(parseD(b.dataset.g)) + " · Khola hua"; }, 200); });
+  $$("[data-g]").forEach(b => b.onclick = () => { openGift(b.dataset.g, b); if (+b.dataset.k <= 0) setTimeout(() => { const t = b.querySelector(".tiny"); if (t && b.dataset.g !== C.birthday && b.dataset.g !== C.unlock) t.textContent = fmtY(parseD(b.dataset.g)) + " · Khola hua"; }, 200); });
   const so = $("#signOut"); if (so) so.onclick = () => { if (confirmOut()) logout(); };
   const ag = $("#allG"); if (ag) ag.onclick = () => { window.__allGifts = true; softRender(); };
   $$("[data-fl]").forEach(f => { f.addEventListener("click", () => openChapter(+f.dataset.fl)); f.addEventListener("keydown", e => { if (e.key === "Enter") openChapter(+f.dataset.fl); }); });
@@ -772,7 +772,7 @@ function notes(body){
   draw();
 }
 function prev(body, close){
-  body.innerHTML = '<p class="small mut" style="margin-top:0">See the app exactly as ⟦H⟧ will on any day. Only on this device, only for you.</p><input type="date" id="pDate" min="2026-12-19" max="2027-06-05" value="' + iso(today()) + '"><div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">' + [["2026-12-20","Before birthday"],["2026-12-27","Birthday"],["2027-02-14","Valentine’s"],["2027-03-23","Holi"],["2027-05-28","Ball"]].map(([d, l]) => '<button class="chip" data-pd="' + d + '">' + l + '</button>').join("") + '</div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="pGo">Preview</button><button class="btn soft" id="pAs">Preview as ⟦H⟧</button><button class="btn ghost" id="pEnd">Back to today</button></div><p class="tiny" style="margin-top:8px">“Preview as ⟦H⟧” shows the sealed gift and the birthday reveal the way she’ll see them. Reload the page to come back as yourself.</p>';
+  body.innerHTML = '<p class="small mut" style="margin-top:0">See the app exactly as ⟦H⟧ will on any day. Only on this device, only for you.</p><input type="date" id="pDate" min="2026-12-19" max="2027-06-05" value="' + iso(today()) + '"><div class="row" style="margin-top:10px;flex-wrap:wrap;gap:8px">' + [["2026-12-19","Before the present"],["2026-12-20","Present day"],["2026-12-27","Birthday"],["2027-02-14","Valentine’s"],["2027-03-23","Holi"],["2027-05-28","Ball"]].map(([d, l]) => '<button class="chip" data-pd="' + d + '">' + l + '</button>').join("") + '</div><div class="row" style="margin-top:14px;flex-wrap:wrap"><button class="btn" id="pGo">Preview</button><button class="btn soft" id="pAs">Preview as ⟦H⟧</button><button class="btn ghost" id="pEnd">Back to today</button></div><p class="tiny" style="margin-top:8px">“Preview as ⟦H⟧” shows the sealed gift and the birthday reveal the way she’ll see them. Reload the page to come back as yourself.</p>';
   body.querySelectorAll("[data-pd]").forEach(b => b.onclick = () => body.querySelector("#pDate").value = b.dataset.pd);
   body.querySelector("#pGo").onclick = () => { const v = body.querySelector("#pDate").value; if (v){ SS.set("simDate", v); close(); go("aaj"); } };
   body.querySelector("#pAs").onclick = () => { const v = body.querySelector("#pDate").value; if (v) SS.set("simDate", v); close(); role.owner = false; role.previewAs = true; ST = Object.assign(blank(), { opened:{} }); render(); };
