@@ -705,6 +705,7 @@ function vGift(){
     h += '<button class="gift' + (k === 0 ? " today" : open ? "" : " lock") + '" data-g="' + esc(g.d) + '" data-k="' + k + '"><div class="gi">' + (open ? g.e : "🔒") + '</div><div style="flex:1"><b style="font-family:var(--serif);font-size:19px">' + esc(g.t) + '</b><div class="tiny">' + fmtY(gd) + ' · ' + (k === 0 ? "Aaj! Tap karke kholo" : open ? (g.replay ? "Dobara dekho" : (ST.gifts[g.d] ? "Khola hua" : "Khul gaya, tap karo")) : "Khulega " + k + " din mein") + '</div></div></button>';
   });
   if (locked > 4 && !showAll) h += '<button class="btn ghost" id="allG" style="width:100%;margin-top:12px">Aur ' + (locked - 4) + ' surprises aane wale hain 🤫</button>';
+  h += '<p class="tiny" style="text-align:center;margin-top:28px">Signed in as ' + esc(me) + ' · <button id="signOut" style="border:0;background:none;color:var(--ink3);text-decoration:underline;font-size:12px;padding:0">Sign out</button></p>';
   return h;
 }
 function bouquet(){
@@ -735,16 +736,18 @@ function bGift(){
   const tick = () => { const el = $("#cd"); if (!el){ clearInterval(cdTimer); return; } const ms = Math.max(0, END - nowFull()); const d = Math.floor(ms / DAY), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60; el.innerHTML = [[d,"din"],[h,"ghante"],[m,"min"],[s,"sec"]].map(([n, l]) => '<div><b>' + n + '</b><span>' + l + '</span></div>').join(""); };
   clearInterval(cdTimer); tick(); cdTimer = setInterval(tick, 1000);
   $$("[data-g]").forEach(b => b.onclick = () => { openGift(b.dataset.g, b); if (+b.dataset.k <= 0) setTimeout(() => { const t = b.querySelector(".tiny"); if (t && b.dataset.g !== C.birthday) t.textContent = fmtY(parseD(b.dataset.g)) + " · Khola hua"; }, 200); });
+  const so = $("#signOut"); if (so) so.onclick = () => { if (confirmOut()) logout(); };
   const ag = $("#allG"); if (ag) ag.onclick = () => { window.__allGifts = true; softRender(); };
   $$("[data-fl]").forEach(f => { f.addEventListener("click", () => openChapter(+f.dataset.fl)); f.addEventListener("keydown", e => { if (e.key === "Enter") openChapter(+f.dataset.fl); }); });
 }
 
 /* ---------- SAMBHAV'S CORNER ---------- */
 function corner(){
-  sheet('<h2 style="margin-right:40px">⟦M⟧’s corner</h2><p class="mut small" style="margin:4px 0 12px">Sirf tumhe dikhta hai. ⟦H⟧ ko nahi.</p><div class="row" style="flex-wrap:wrap;gap:8px" id="cTabs"><button class="chip" data-ct="inbox">Her diary</button><button class="chip" data-ct="notes">Edit notes</button><button class="chip" data-ct="prev">Preview a date</button><button class="chip" data-ct="act">Activity</button><button class="chip" data-ct="tests">Test setup</button></div><div id="cBody" style="margin-top:14px"></div>', (el, cl) => {
+  sheet('<h2 style="margin-right:40px">⟦M⟧’s corner</h2><p class="mut small" style="margin:4px 0 12px">Sirf tumhe dikhta hai. ⟦H⟧ ko nahi.</p><div class="row" style="flex-wrap:wrap;gap:8px" id="cTabs"><button class="chip" data-ct="inbox">Her diary</button><button class="chip" data-ct="notes">Edit notes</button><button class="chip" data-ct="prev">Preview a date</button><button class="chip" data-ct="act">Activity</button><button class="chip" data-ct="tests">Test setup</button><button class="chip" id="cOut" style="background:#F3ECEE;color:var(--ink2)">Sign out</button></div><div id="cBody" style="margin-top:14px"></div>', (el, cl) => {
     const body = el.querySelector("#cBody");
     const show = ct => { el.querySelectorAll("[data-ct]").forEach(b => b.style.background = b.dataset.ct === ct ? "var(--blush2)" : ""); ({ inbox, notes, prev, act, tests })[ct](body, cl); };
     el.querySelectorAll("[data-ct]").forEach(b => b.onclick = () => show(b.dataset.ct));
+    el.querySelector("#cOut").onclick = () => { cl(); logout(); };
     show("inbox");
   });
 }
@@ -912,6 +915,14 @@ async function doLogin(cred){
     const why = { not_allowed:"This Google account doesn’t have access.", wrong_app:"Sign-in setup mismatch: check the Client ID.", bad_token:"Sign-in didn’t go through. Try again." }[e.message] || "Couldn’t sign in. Check your internet and try again.";
     loginScreen(why);
   }
+}
+function confirmOut(){ try { return window.confirm("Sign out of this phone? You can sign in again anytime with Google."); } catch(e){ return true; } }
+async function logout(){
+  try { await api("logout", {}); } catch(e){}
+  try { if (window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); } catch(e){}
+  try { localStorage.removeItem("fy_state"); } catch(e){}
+  SS.set("simDate", null); role = { known:false, owner:false, signedIn:false, previewAs:false }; C = null;
+  signOut(false);
 }
 function signOut(expired){ session = null; online = false; try { localStorage.removeItem("fp_session"); } catch(e){} loginScreen(expired ? "Please sign in again 🤍" : ""); }
 
